@@ -1026,7 +1026,6 @@
     $('secSave').hidden = !shownKinds().length;
     $('secDelay').hidden = !story.delay;
     $('totalTitle').textContent = inp.calc === 'fixed' ? '可支付至幾歲' : '總共要付出';
-    document.body.classList.toggle('is-fixed', inp.calc === 'fixed'); // 列印用：每月定額時差距大格已講支付到幾歲
     if (inp.calc === 'fixed') return renderCompareFixed(inp, r);
     $('saveTitle').textContent = '要儲多少';
     $('saveSub').textContent = '用同一套計法：每月月初供款、按月複息；到期每年年初提取當年保費，最後剛好用完。★ 代表總共要付出的錢較少。';
@@ -1285,7 +1284,7 @@
         (i > 0 && x.extraTotal > 1000 ? `（多 ${money(x.extraTotal)}）` : '') +
         (x.res.outOfPocket > 0.5 ? ` · 另加自行繳付保費 ${money(x.res.outOfPocket)}` : '');
       const cs = showCons ? r.cons.scen[r.scenarios.findIndex((s) => s[k] === x.res)] : null;
-      const consTxt = cs && cs.feasible ? `<span class="rung__cons">保守 ${pct(r.cons.rate)}（要支付至 ${inp.endAge} 歲）：每月要儲 ${money(cs.monthly)}${i > 0 ? `（多 ${money(cs.monthly - r.cons.scen[0].monthly)}）` : ''}</span>` : '';
+      const consTxt = cs && cs.feasible ? `<span class="rung__cons">保守 ${pct(r.cons.rate)}<span class="no-print">（要支付至 ${inp.endAge} 歲）</span>：每月要儲 ${money(cs.monthly)}${i > 0 ? `（多 ${money(cs.monthly - r.cons.scen[0].monthly)}）` : ''}</span>` : '';
       return `<div class="rung${i === 0 ? ' rung--now' : ''}">
         <div class="rung__who"><b>${x.title}</b><span>${x.age}</span></div>
         <div class="rung__bar"><span class="bar bar--${k}" style="width:${baseW}%"></span><span class="bar bar--extra" style="width:${extraW}%"></span></div>

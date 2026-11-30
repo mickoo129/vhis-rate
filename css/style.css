@@ -741,7 +741,6 @@ details.more[open] summary::before { content: "▾ "; }
   .gap__big { font-size: 22px; }
   .gap__cons { font-size: 11px; padding: 5px 8px; }
   .gap__delay { display: none; } /* 第 4 部分已經有遲儲的代價 */
-  .gap ~ .baseline { display: none; } /* 列印時「完全不儲」已喺下面橫條，慳位 */
 }
 
 /* 新客人掣、可撳嘅摘要 */
@@ -751,5 +750,24 @@ details.more[open] summary::before { content: "▾ "; }
 .tag--go { font: inherit; cursor: pointer; }
 .tag--go:hover { border-color: var(--brand); color: var(--brand); }
 @media print { .btn-new { display: none; } .tag--go { cursor: auto; } }
-@media print { body.is-fixed #totalTitle, body.is-fixed #totalBars { display: none; } }
 @media print { .topbar, .topbar.mk-header, .mk-header { position: static !important; top: auto !important; } }
+/* 列印：頂部 4 格（A4 每格得約 4.3cm 闊），字細啲，唔好頂出格 */
+@media print {
+  .kpi { padding: 8px 10px; }
+  .kpi__q { font-size: 11px; gap: 5px; flex-wrap: nowrap; }
+  .kpi__q .num { width: 17px; height: 17px; font-size: 10px; }
+  .kpi__tag { padding: 0 5px; }
+  .kpi__s { font-size: 10px; }
+  .kd__row { font-size: 11.5px; gap: 4px; }
+  .kd__row > span:first-child { font-size: 10px; white-space: nowrap; }
+  .kd__v small { font-size: 9px; }
+}
+/* 列印：有差距大格時，唔印「總共要付出／可支付至幾歲」橫條（大格已有兩邊數字，「完全不儲」見下面一句），慳位令保費怎樣升唔會跌去下一頁 */
+@media print {
+  .compare:has(.gap) ~ #totalTitle, .compare:has(.gap) ~ #totalBars { display: none; }
+  #secGrowth { break-inside: avoid; page-break-inside: avoid; }
+  .kd__row { flex-wrap: wrap; justify-content: flex-start; column-gap: 6px; row-gap: 0; }
+  .kd__v { font-size: 11px; }
+  .kpi__s span, .kpi__s b { font-size: inherit; }
+}
+@media print { .rung__detail { font-size: 10px; line-height: 1.4; } }
