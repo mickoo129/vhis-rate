@@ -451,7 +451,8 @@
     const ps = allPlans().map((pl) => DATA.products[pl.productId]);
     const tags = [
       [`${ps.some((x) => x.gendered) ? (inp.gender === 'M' ? '男' : '女') + ' · ' : ''}現時 ${inp.currentAge} 歲`, 'currentAge'],
-      [plansLabel(), 'product'],
+      // 多份計劃：每份當一個整體換行（唔好喺計劃名中間斷開）
+      [allPlans().map((pl, i) => nw(esc((i ? '＋ ' : '') + planName(pl)))).join(' '), 'product', true],
       [inp.calc === 'fixed'
         ? `每月儲 ${money(inp.monthlySaving)} · 目標 ${inp.startAge}–${inp.endAge} 歲用儲蓄交保費`
         : `目標 ${inp.startAge}–${inp.endAge} 歲用儲蓄交保費（${r.coverYears} 年）`, inp.calc === 'fixed' ? 'monthlySaving' : 'startAge'],
@@ -461,7 +462,7 @@
     if (issue < 999 && inp.currentAge > issue)
       warn = `<span class="tag tag--warn">${inp.currentAge} 歲只適用於續保，不可以新投保</span>`;
     // 撳一下跳返去改嗰個設定（手機特別有用）
-    $('clientLine').innerHTML = tags.map(([t, id]) => `<button type="button" class="tag tag--go" data-goto-field="${id}" title="撳一下修改">${esc(t)}</button>`).join('') + warn;
+    $('clientLine').innerHTML = tags.map(([t, id, html]) => `<button type="button" class="tag tag--go" data-goto-field="${id}" title="撳一下修改">${html ? t : esc(t)}</button>`).join('') + warn;
   }
 
   // 總保費旁邊講清楚有冇計醫療通脹（撳「調整」打開進階設定）
