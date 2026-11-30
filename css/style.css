@@ -752,3 +752,4 @@ details.more[open] summary::before { content: "▾ "; }
 .tag--go:hover { border-color: var(--brand); color: var(--brand); }
 @media print { .btn-new { display: none; } .tag--go { cursor: auto; } }
 @media print { body.is-fixed #totalTitle, body.is-fixed #totalBars { display: none; } }
+@media print { .topbar, .topbar.mk-header, .mk-header { position: static !important; top: auto !important; } }

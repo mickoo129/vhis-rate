@@ -266,12 +266,14 @@
     let storyBefore = null;
     window.addEventListener('beforeprint', () => {
       storyBefore = { ...story };
+      printing = true;
       Object.assign(story, { bank: true, plan: true, delay: true });
       render();
       $('printMeta').textContent = `列印日期：${dateZh(new Date().toISOString().slice(0, 10))}　·　只供規劃參考，並非保險公司文件`;
       Object.values(charts).forEach((c) => c.resize(printW, Math.round(printW * (c.canvas.id === "premiumChart" ? 0.34 : 0.32))));
     });
     window.addEventListener('afterprint', () => {
+      printing = false;
       if (storyBefore) { Object.assign(story, storyBefore); storyBefore = null; render(); }
       Object.values(charts).forEach((c) => c.resize());
     });
@@ -742,15 +744,19 @@
   });
 
   // 紅色斜紋（遲儲供款柱）
+  let printing = false;
   const stripeCache = {};
   function stripes(kind) {
     if (stripeCache[kind]) return stripeCache[kind];
-    const rgb = kind === 'bank' ? '42,120,214' : '201,154,46';
+    // 遲儲：紅色斜紋（同第 4 部分一致），底色用返銀行藍／儲蓄計劃金分開兩者
+    const delay = kind.startsWith('delay-');
+    const base = delay ? kind.slice(6) : kind;
+    const rgb = base === 'bank' ? '42,120,214' : '201,154,46';
     const c = document.createElement('canvas');
     c.width = c.height = 8;
     const x = c.getContext('2d');
-    x.fillStyle = `rgba(${rgb},.18)`; x.fillRect(0, 0, 8, 8);
-    x.strokeStyle = `rgba(${rgb},.95)`; x.lineWidth = 2;
+    x.fillStyle = `rgba(${rgb},${delay ? '.45' : '.18'})`; x.fillRect(0, 0, 8, 8);
+    x.strokeStyle = delay ? 'rgba(179,38,30,.95)' : `rgba(${rgb},.95)`; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-2, 10); x.lineTo(10, -2); x.moveTo(-2, 2); x.lineTo(2, -2); x.moveTo(6, 10); x.lineTo(10, 6); x.stroke();
     stripeCache[kind] = x.createPattern(c, 'repeat');
     return stripeCache[kind];
@@ -886,14 +892,15 @@
     const canDelay = !!(delayS && (delayS.bank.feasible || delayS.plan.feasible));
     if (story.bank && canBank) depBar(dep.bank, '銀行', inp.bankRate, 'rgba(42,120,214,.75)');
     if (story.plan) depBar(dep.plan, '儲蓄計劃', inp.planRate, 'rgba(201,154,46,.8)');
-    if (story.delay && canDelay) {
+    // 列印時唔畫遲儲供款：第 4 部分有自己嘅圖，擺埋一齊會同銀行／儲蓄計劃條 bar 重疊
+    if (story.delay && canDelay && !printing) {
       for (const k of delayKinds(delayS)) {
         const d = delayS[k];
         datasets.push({
           type: 'bar', order: 2, deposit: true, monthly: d.monthly,
           label: `遲 ${delayS.delay} 年才開始儲（${k === 'bank' ? '銀行' : '儲蓄計劃'}）供款：每月 ${money(d.monthly)} × ${d.years} 年`,
           data: ageList.map((a) => (a >= d.depositFrom && a <= d.depositTo ? d.annual : null)),
-          backgroundColor: stripes(k), borderColor: k === 'bank' ? COLORS.bank : COLORS.plan, borderWidth: 1, borderRadius: 2, maxBarThickness: 14, categoryPercentage: 0.8, barPercentage: 0.9,
+          backgroundColor: stripes('delay-' + k), borderColor: COLORS.premium, borderWidth: 1, borderRadius: 2, maxBarThickness: 14, categoryPercentage: 0.8, barPercentage: 0.9,
         });
       }
     }
