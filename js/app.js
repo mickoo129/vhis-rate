@@ -1009,7 +1009,7 @@
       if (res.outOfPocket > 0.5) note += `${inp.startAge}–${res.withdrawFrom - 1} 歲到期的保費（${money(res.outOfPocket)}）要另外用現金交。`;
       note += '回報並非保證，以產品建議書為準。';
     } else {
-      note = `${inp.startAge} 歲起每年由戶口提取當年保費，餘額繼續收息。`;
+      note = `${inp.startAge} 歲起每年由戶口提取當年保費，餘額繼續收息。前提：由開始儲錢到交完保費，期間一直不動用這筆錢。`;
     }
     return `<div class="opt opt--${kind}${isBest ? ' opt--best' : ''}"><div class="opt__name"><span>${name}</span>${badge}</div>
       <div class="opt__big">${big}</div><div class="opt__alt">${alt}</div>${vs}
@@ -1179,7 +1179,7 @@
     else rows.push([`${fx.runOutAge}–${inp.endAge} 歲要自行繳付`, money(fx.shortfall), 'warn']);
     const need = r[kind];
     const tip = !fx.reachesTarget && need.feasible ? `如要支付至 ${inp.endAge} 歲，每月要儲 <b>${money(need.monthly)}</b>（多 ${money(need.monthly - fx.monthly)}）。` : '';
-    const note = (isBank ? `${fx.withdrawFrom} 歲起每年由戶口提取當年保費，餘額繼續收息。` : `供款期內假設不提取，${fx.withdrawFrom} 歲起每年提取交保費，餘額繼續滾存。回報並非保證。`) + (fx.runOutAge != null ? ` ${fx.runOutAge} 歲那年只足夠支付 ${money(fx.partial)}。` : '');
+    const note = (isBank ? `${fx.withdrawFrom} 歲起每年由戶口提取當年保費，餘額繼續收息。前提：由開始儲錢到交完保費，期間一直不動用這筆錢。` : `供款期內假設不提取，${fx.withdrawFrom} 歲起每年提取交保費，餘額繼續滾存。回報並非保證。`) + (fx.runOutAge != null ? ` ${fx.runOutAge} 歲那年只足夠支付 ${money(fx.partial)}。` : '');
     return `<div class="opt opt--${kind}${isBest ? ' opt--best' : ''}"><div class="opt__name"><span>${name}</span>${isBest ? '<span class="best">★ 可支付最久</span>' : ''}</div>
       <div class="opt__big">${big}</div><div class="opt__alt">目標：${inp.startAge}–${inp.endAge} 歲</div>
       <dl>${rows.map(([k, v, c]) => `<dt>${k}</dt><dd class="${c || ''}">${v}</dd>`).join('')}</dl>
