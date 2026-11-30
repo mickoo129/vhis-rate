@@ -797,5 +797,5 @@ h1, h2, h3, .kpi__q, .gap__lbl, .opt__name, .mini-title, .tag, .delay-lead, .gap
 .kpi__q > span { text-wrap: balance; }
 /* 摘要改咗做 button 之後預設置中；分兩行時要靠左 */
 .tag--go { text-align: left; }
-.tag--go { border-radius: 14px; }
-.tag--go { border-radius: 14px; }
+
+

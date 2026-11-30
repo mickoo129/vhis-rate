@@ -451,8 +451,8 @@
     const ps = allPlans().map((pl) => DATA.products[pl.productId]);
     const tags = [
       [`${ps.some((x) => x.gendered) ? (inp.gender === 'M' ? '男' : '女') + ' · ' : ''}現時 ${inp.currentAge} 歲`, 'currentAge'],
-      // 多份計劃：每份當一個整體換行（唔好喺計劃名中間斷開）
-      [allPlans().map((pl, i) => nw(esc((i ? '＋ ' : '') + planName(pl)))).join(' '), 'product', true],
+      // 多份計劃：每份一粒摘要，唔使擠喺同一粒入面分兩行
+      ...allPlans().map((pl, i) => [(i ? '＋ ' : '') + planName(pl), i ? 'extraPlans' : 'product']),
       [inp.calc === 'fixed'
         ? `每月儲 ${money(inp.monthlySaving)} · 目標 ${inp.startAge}–${inp.endAge} 歲用儲蓄交保費`
         : `目標 ${inp.startAge}–${inp.endAge} 歲用儲蓄交保費（${r.coverYears} 年）`, inp.calc === 'fixed' ? 'monthlySaving' : 'startAge'],
@@ -1421,7 +1421,7 @@
     if (!jump || !('IntersectionObserver' in window)) return;
     new IntersectionObserver((es) => {
       jump.classList.toggle('is-hidden', es.some((e) => e.isIntersecting));
-    }, { rootMargin: '0px 0px -40% 0px' }).observe($('results'));
+    }, { rootMargin: '0px 0px -15% 0px' }).observe($('results')); // 結果一出現喺畫面就收埋「看結果」，唔好遮住頂部格
   }
 
   function init() {
