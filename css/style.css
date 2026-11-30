@@ -784,3 +784,10 @@ h1, h2, h3, .kpi__q, .gap__lbl, .opt__name, .mini-title, .tag, .delay-lead, .gap
   .wrap, main.wrap, .layout { padding-left: 2px !important; padding-right: 3px !important; }
   .topbar__inner.wrap { padding-left: 16px !important; padding-right: 16px !important; } /* 頁頭 icon 同字唔好貼住綠色底邊 */
 }
+/* 列印：頂部 4 格保留頂部色帶（列印規則統一咗灰邊，會蓋走第 1、4 格嘅顏色） */
+@media print {
+  .kpi { border-top: 3px solid var(--brand-fill); }
+  .kpi.kpi--bank { border-top-color: var(--mk-cat-1); }
+  .kpi.kpi--plan { border-top-color: var(--mk-cat-5); }
+  .kpi.kpi--alert { border-top-color: var(--premium); }
+}
