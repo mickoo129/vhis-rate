@@ -780,4 +780,7 @@ h1, h2, h3, .kpi__q, .gap__lbl, .opt__name, .mini-title, .tag, .delay-lead, .gap
 .kd__v { margin-left: auto; }
 .nw { display: inline-block; max-width: 100%; }
 /* 列印：右邊留 3px，部分瀏覽器（例如 Edge）可印範圍窄少少，卡片右邊條線會被截走 */
-@media print { .wrap, main.wrap, .layout { padding-left: 2px !important; padding-right: 3px !important; } }
+@media print {
+  .wrap, main.wrap, .layout { padding-left: 2px !important; padding-right: 3px !important; }
+  .topbar__inner.wrap { padding-left: 16px !important; padding-right: 16px !important; } /* 頁頭 icon 同字唔好貼住綠色底邊 */
+}
