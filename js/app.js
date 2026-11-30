@@ -797,6 +797,8 @@
       let t = fixed
         ? `儲蓄計劃 ${pct(inp.planRate)}：${p.depositFrom}–${p.depositTo} 歲每月儲 <b>${money(p.monthly)}</b>，供 ${p.years} 年，足夠支付至 <b>${reachText(p, maxAge)}</b>${p.reachesTarget ? '' : `，之後須自行繳付 ${money(p.shortfall)}`}。`
         : `儲蓄計劃 ${pct(inp.planRate)}：${p.depositFrom}–${p.depositTo} 歲每月要儲 <b>${money(p.monthly)}</b>，供 ${p.years} 年，總共付出 <b>${money(p.totalOutlay)}</b>。`;
+      // 等候期：供完款到開始提取之間，唔使再供，錢繼續滾存
+      if (p.withdrawFrom - p.depositTo > 1) t += ` ${p.depositTo + 1}–${p.withdrawFrom - 1} 歲不用再供款，錢繼續滾存；${p.withdrawFrom} 歲起每年提取交保費。`;
       if (canBank) {
         if (fixed) {
           const dy = p.paidYears - b.paidYears;
@@ -875,19 +877,22 @@
     const saveR = ranges(pm, ageList, 'save');
     const targetR = ranges(pm, ageList, 'target');
     // 圖例用
-    if (selfR.length) datasets.push({ label: `自行繳付（${selfR.join('、')}歲）`, data: [], borderColor: selfCol, backgroundColor: selfCol, legendOnly: true });
-    if (saveR.length) datasets.push({ label: `由${ck.name}支付（${saveR.join('、')}歲）`, data: [], borderColor: saveCol, backgroundColor: saveCol, legendOnly: true });
-    if (targetR.length) datasets.push({ label: `目標用儲蓄交（${targetR.join('、')}歲）`, data: [], borderColor: saveCol, backgroundColor: saveCol, legendOnly: true });
-    if (outR.length) datasets.push({ label: `錢用完，自行繳付（${outR.join('、')}歲）`, data: [], borderColor: outCol, backgroundColor: outCol, legendOnly: true });
+    // 「60 歲前自行繳付」：開始用儲蓄交保費之前，保費本身都係自己交（唔係儲蓄唔夠要補）
+    const firstSave = ageList.find((x) => pm[x] === 'save' || pm[x] === 'target');
+    const selfBefore = selfR.length === 1 && firstSave != null && ageList.every((x) => pm[x] !== 'self' || x < firstSave);
+    if (selfR.length) datasets.push({ rank: 4, label: selfBefore ? `${firstSave} 歲前自行繳付（${selfR[0]}歲）` : `自行繳付（${selfR.join('、')}歲）`, data: [], borderColor: selfCol, backgroundColor: selfCol, legendOnly: true });
+    if (saveR.length) datasets.push({ rank: 3, label: `由${ck.name}支付（${saveR.join('、')}歲）`, data: [], borderColor: saveCol, backgroundColor: saveCol, legendOnly: true });
+    if (targetR.length) datasets.push({ rank: 3, label: `目標用儲蓄交（${targetR.join('、')}歲）`, data: [], borderColor: saveCol, backgroundColor: saveCol, legendOnly: true });
+    if (outR.length) datasets.push({ rank: 5, label: `錢用完，自行繳付（${outR.join('、')}歲）`, data: [], borderColor: outCol, backgroundColor: outCol, legendOnly: true });
     if (inp.inflation > 0) {
-      datasets.push({ label: '只計年齡升幅（未計額外加價）', data: r.rows.map((x) => x.table * mode.factor * mode.periods * (1 + inp.levy)), borderColor: COLORS.table, borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5, fill: false, tension: 0.2 });
+      datasets.push({ rank: 6, label: '只計年齡升幅（未計額外加價）', data: r.rows.map((x) => x.table * mode.factor * mode.periods * (1 + inp.levy)), borderColor: COLORS.table, borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5, fill: false, tension: 0.2 });
     }
     // 供款柱：邊段時間儲錢、每年儲幾多（同保費用同一條金額軸）
     const dep = inp.calc === 'fixed' ? r.fixed[0] : r;
     const depBar = (res, nm, rate, col) => {
       if (!res || !res.feasible) return;
       datasets.push({
-        type: 'bar', order: 2, deposit: true, monthly: res.monthly,
+        type: 'bar', order: 2, deposit: true, monthly: res.monthly, rank: nm === '銀行' ? 1 : 2,
         label: `${nm} ${pct(rate)} 供款：每月 ${money(res.monthly)} × ${res.years} 年`,
         data: ageList.map((a) => (a >= res.depositFrom && a <= res.depositTo ? res.annual : null)),
         backgroundColor: col, borderRadius: 2, maxBarThickness: 14, categoryPercentage: 0.8, barPercentage: 0.9,
@@ -903,7 +908,7 @@
       for (const k of delayKinds(delayS)) {
         const d = delayS[k];
         datasets.push({
-          type: 'bar', order: 2, deposit: true, monthly: d.monthly,
+          type: 'bar', order: 2, deposit: true, monthly: d.monthly, rank: 7,
           label: `遲 ${delayS.delay} 年才開始儲（${k === 'bank' ? '銀行' : '儲蓄計劃'}）供款：每月 ${money(d.monthly)} × ${d.years} 年`,
           data: ageList.map((a) => (a >= d.depositFrom && a <= d.depositTo ? d.annual : null)),
           backgroundColor: stripes('delay-' + k), borderColor: COLORS.premium, borderWidth: 1, borderRadius: 2, maxBarThickness: 14, categoryPercentage: 0.8, barPercentage: 0.9,
@@ -913,6 +918,7 @@
     renderStory(inp, r, f, dep, delayS, canBank, canDelay);
     const opts = baseOptions();
     opts.plugins.legend.labels.filter = (item, d) => d.datasets[item.datasetIndex].label !== '全年保費';
+    opts.plugins.legend.labels.sort = (x, y, d) => (d.datasets[x.datasetIndex].rank || 9) - (d.datasets[y.datasetIndex].rank || 9) || x.datasetIndex - y.datasetIndex;
     opts.plugins.tooltip.callbacks.label = (c) => {
       if (c.dataset.legendOnly || c.parsed.y == null) return null;
       if (c.dataset.deposit) return `${c.dataset.label.split(' 供款')[0]} 供款：每年 ${money(c.parsed.y)}（每月 ${money(c.dataset.monthly)}）`;
