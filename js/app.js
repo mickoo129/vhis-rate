@@ -465,15 +465,10 @@
   }
 
   // 總保費旁邊講清楚有冇計醫療通脹（撳「調整」打開進階設定）
-  // 總保費係用現行保費表逐年加埋：講明係今日嘅價錢，將來保費表調整後實際保費會唔同
-  const tableDates = () => {
-    const ps = allPlans().map((pl) => DATA.products[pl.productId]);
-    const ds = [...new Set(ps.map((p) => p.effective))];
-    return ds.length === 1 ? `${dateZh(ds[0])}生效` : ps.map((p) => `${p.short.split('（')[0]} ${dateZh(p.effective)}`).join('、') + ' 生效';
-  };
+  // 總保費係用現行保費表逐年加埋：講明係今日嘅價錢，將來保費表調整後實際保費會唔同（生效日期只寫喺「計算假設」）
   const inflTag = (inp) => `<em class="infl-tag${inp.inflation > 0 ? ' infl-tag--on' : ''}">${inp.inflation > 0
-    ? `按宏利現行保費表（${tableDates()}）計算，另加每年 ${pct(inp.inflation)} 調整`
-    : `按宏利現行保費表（${tableDates()}）計算；將來保費表調整後，實際保費會不同`}<button type="button" class="infl-tag__go no-print" data-goto-infl>調整</button></em>`;
+    ? `按宏利現行保費表計算，另加每年 ${pct(inp.inflation)} 調整`
+    : `按宏利現行保費表計算；將來保費表調整後，實際保費會不同`}<button type="button" class="infl-tag__go no-print" data-goto-infl>調整</button></em>`;
 
   function renderKpis(inp, r) {
     const now = r.now;
