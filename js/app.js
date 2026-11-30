@@ -465,14 +465,22 @@
   }
 
   // 總保費旁邊講清楚有冇計醫療通脹（撳「調整」打開進階設定）
-  const inflTag = (inp) => `<em class="infl-tag${inp.inflation > 0 ? ' infl-tag--on' : ''}">${inp.inflation > 0 ? `已計保費表每年額外加價 ${pct(inp.inflation)}` : '只計年齡升幅，未計醫療通脹'}<button type="button" class="infl-tag__go no-print" data-goto-infl>調整</button></em>`;
+  // 總保費係用現行保費表逐年加埋：講明係今日嘅價錢，將來保費表調整後實際保費會唔同
+  const tableDates = () => {
+    const ps = allPlans().map((pl) => DATA.products[pl.productId]);
+    const ds = [...new Set(ps.map((p) => p.effective))];
+    return ds.length === 1 ? `${dateZh(ds[0])}生效` : ps.map((p) => `${p.short.split('（')[0]} ${dateZh(p.effective)}`).join('、') + ' 生效';
+  };
+  const inflTag = (inp) => `<em class="infl-tag${inp.inflation > 0 ? ' infl-tag--on' : ''}">${inp.inflation > 0
+    ? `按宏利現行保費表（${tableDates()}）計算，另加每年 ${pct(inp.inflation)} 調整`
+    : `按宏利現行保費表（${tableDates()}）計算；將來保費表調整後，實際保費會不同`}<button type="button" class="infl-tag__go no-print" data-goto-infl>調整</button></em>`;
 
   function renderKpis(inp, r) {
     const now = r.now;
     const mode = modeInfo();
     // 1 總共要交幾多保費
     $('kTotal').innerHTML = money(r.totalPayable);
-    const s1 = [`${inp.startAge}–${inp.endAge} 歲，共 ${r.coverYears} 年${inp.inflation > 0 ? `（已計每年加價 ${pct(inp.inflation)}）` : '（未計醫療通脹）'}`];
+    const s1 = [`${inp.startAge}–${inp.endAge} 歲，共 ${r.coverYears} 年${inp.inflation > 0 ? `（按現行保費表，另加每年 ${pct(inp.inflation)} 調整）` : '（按現行保費表計算）'}`];
     s1.push(`今年保費 <b>${money(now.payable)}</b>（${state.m !== 'annual' ? `${mode.label}每期 ${money(now.perInstalment)}` : `約每月 ${money(now.payable / 12)}`}）`);
     if (inp.taxRate > 0) s1.push(`今年扣稅慳 ${money(r.tax.saved)}`);
     $('kTotalSub').innerHTML = s1.join('<br>');
@@ -988,7 +996,7 @@
     const big = `${money(res.monthly)}<small> / 月</small>`;
     const alt = `即每年 ${money(res.annual)}，供 ${res.years} 年`;
     const isBest = best === res;
-    const badge = isBest ? '<span class="best">★ 較著數</span>' : '';
+    const badge = isBest ? '<span class="best">★ 較划算</span>' : '';
     const vs = ''; // 兩個方案嘅差距改為喺下面大格（gapHtml）顯示
     const rows = [
       ['供款期', `${res.depositFrom}–${res.depositTo} 歲（${res.years} 年）`],
