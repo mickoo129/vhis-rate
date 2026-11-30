@@ -157,7 +157,7 @@
     const p = product();
     const ids = [...new Set(allPlans().map((pl) => pl.productId))];
     const hint = [`保費表生效日期：${ids.map((id) => `${ids.length > 1 ? DATA.products[id].short.split('（')[0] + ' ' : ''}${dateZh(DATA.products[id].effective)}`).join('、')}`];
-    if (p.maxIssueAge != null) hint.push(`投保年齡 0–${p.maxIssueAge} 歲，${p.maxIssueAge + 1} 歲或以上只適用於續保`);
+    if (p.maxIssueAge != null) hint.push(`投保年齡 0–${p.maxIssueAge} 歲，${p.maxIssueAge + 1} 歲或以上只適用於續保`);
     hint.push(ids.length > 1 ? '多份計劃的保費會逐年合併計算' : p.maxAgeNote);
     if (ids.some((id) => DATA.products[id].supplementary)) hint.push('晉逸是附加保障，需附加於其他醫保計劃；這裡只計附加保障本身的保費');
     $('productHint').textContent = hint.join('。') + '。';
@@ -175,8 +175,8 @@
       ? `已開啟保守情景：儲蓄計劃按 ${pct(consRate() / 100)} 計（假設回報 ${pct(state.pr / 100)} 減 ${state.cd}%），看一下足夠支付至幾歲。`
       : `已開啟保守情景：每月供款仍按 ${pct(state.pr / 100)} 計，另外看一下回報減 ${state.cd}%（${pct(consRate() / 100)}）時足夠支付至幾歲。`;
     // 進階設定收埋時都見到而家用緊嘅數
-    $('advSummary').textContent = `銀行 ${pct(state.br / 100)} · 儲蓄計劃 ${pct(state.pr / 100)}${consOn() ? `（保守 ${pct(consRate() / 100)}）` : ''}、供 ${state.py} 年 · 加價 ${pct(state.inf / 100)} · ${C.PAYMENT_MODES[state.m].label}`;
-    $('planYearsOut').textContent = `${state.py} 年`;
+    $('advSummary').textContent = `銀行 ${pct(state.br / 100)} · 儲蓄計劃 ${pct(state.pr / 100)}${consOn() ? `（保守 ${pct(consRate() / 100)}）` : ''}、供 ${state.py} 年 · 加價 ${pct(state.inf / 100)} · ${C.PAYMENT_MODES[state.m].label}`;
+    $('planYearsOut').textContent = `${state.py} 年`;
     $('inflationOut').textContent = pct(state.inf / 100);
   }
 
@@ -418,7 +418,7 @@
   // 遲儲嘅代價喺保守情景下：每月要由幾多加到幾多
   // 保守情景比較時，兩行都要寫明用咩回報計
   const planTagBase = (inp) => `儲蓄計劃（假設 ${pct(inp.planRate)}）`;
-  const planTagCons = (inp, c) => `儲蓄計劃（保守 ${pct(c.rate)}，要支付至 ${inp.endAge} 歲）`;
+  const planTagCons = (inp, c) => `儲蓄計劃（保守 ${pct(c.rate)}，要支付至 ${inp.endAge} 歲）`;
   const consUp = (c, i) => { const a = c.scen[0], b = c.scen[i]; return a && b && a.feasible && b.feasible ? { a, b, up: b.monthly - a.monthly } : null; };
   // 保守情景（要儲幾多模式）：同樣每月供款，回報減 1.5% 足夠支付至幾歲；想交足要儲幾多
   function consCheck(inp, r) {
@@ -429,7 +429,7 @@
     // scen：保守情景下，每個開始年齡要每月儲幾多先交足（俾「遲儲嘅代價」用）
     return { rate: consRate() / 100, fx, need: lowS.plan, scen: lowS.scenarios.map((s) => s.plan) };
   }
-  const consReach = (inp, c) => `同樣每月 ${money(c.fx.monthly)} 足夠支付至 <b class="${c.fx.reachesTarget ? 'good' : 'bad'}">${reachText(c.fx, maxAgeAll())}</b>（目標 ${inp.endAge} 歲）`;
+  const consReach = (inp, c) => `同樣每月 ${money(c.fx.monthly)} 足夠支付至 <b class="${c.fx.reachesTarget ? 'good' : 'bad'}">${reachText(c.fx, maxAgeAll())}</b>（目標 ${inp.endAge} 歲）`;
 
   // 年齡升幅 + 額外加價 = 合共
   function ageGrowth(r, inp) {
@@ -450,16 +450,16 @@
   function renderClient(inp, r) {
     const ps = allPlans().map((pl) => DATA.products[pl.productId]);
     const tags = [
-      [`${ps.some((x) => x.gendered) ? (inp.gender === 'M' ? '男' : '女') + ' · ' : ''}現時 ${inp.currentAge} 歲`, 'currentAge'],
+      [`${ps.some((x) => x.gendered) ? (inp.gender === 'M' ? '男' : '女') + ' · ' : ''}現時 ${inp.currentAge} 歲`, 'currentAge'],
       [plansLabel(), 'product'],
       [inp.calc === 'fixed'
-        ? `每月儲 ${money(inp.monthlySaving)} · 目標 ${inp.startAge}–${inp.endAge} 歲用儲蓄交保費`
-        : `目標 ${inp.startAge}–${inp.endAge} 歲用儲蓄交保費（${r.coverYears} 年）`, inp.calc === 'fixed' ? 'monthlySaving' : 'startAge'],
+        ? `每月儲 ${money(inp.monthlySaving)} · 目標 ${inp.startAge}–${inp.endAge} 歲用儲蓄交保費`
+        : `目標 ${inp.startAge}–${inp.endAge} 歲用儲蓄交保費（${r.coverYears} 年）`, inp.calc === 'fixed' ? 'monthlySaving' : 'startAge'],
     ];
     let warn = '';
     const issue = Math.min(...ps.map((x) => (x.maxIssueAge == null ? 999 : x.maxIssueAge)));
     if (issue < 999 && inp.currentAge > issue)
-      warn = `<span class="tag tag--warn">${inp.currentAge} 歲只適用於續保，不可以新投保</span>`;
+      warn = `<span class="tag tag--warn">${inp.currentAge} 歲只適用於續保，不可以新投保</span>`;
     // 撳一下跳返去改嗰個設定（手機特別有用）
     $('clientLine').innerHTML = tags.map(([t, id]) => `<button type="button" class="tag tag--go" data-goto-field="${id}" title="撳一下修改">${esc(t)}</button>`).join('') + warn;
   }
@@ -470,13 +470,16 @@
     ? `按宏利現行保費表計算，另加每年 ${pct(inp.inflation)} 調整`
     : `按宏利現行保費表計算；將來保費表調整後，實際保費會不同`}<button type="button" class="infl-tag__go no-print" data-goto-infl>調整</button></em>`;
 
+  // 短句分段：每段當一個整體換行，唔會淨係得最尾一兩個字跌落下一行
+  const nw = (s) => `<span class="nw">${s}</span>`;
+
   function renderKpis(inp, r) {
     const now = r.now;
     const mode = modeInfo();
     // 1 總共要交幾多保費
     $('kTotal').innerHTML = money(r.totalPayable);
-    const s1 = [`${inp.startAge}–${inp.endAge} 歲，共 ${r.coverYears} 年${inp.inflation > 0 ? `（按現行保費表，另加每年 ${pct(inp.inflation)} 調整）` : '（按現行保費表計算）'}`];
-    s1.push(`今年保費 <b>${money(now.payable)}</b>（${state.m !== 'annual' ? `${mode.label}每期 ${money(now.perInstalment)}` : `約每月 ${money(now.payable / 12)}`}）`);
+    const s1 = [nw(`${inp.startAge}–${inp.endAge} 歲，共 ${r.coverYears} 年`) + nw(inp.inflation > 0 ? `（按現行保費表，另加每年 ${pct(inp.inflation)} 調整）` : '（按現行保費表計算）')];
+    s1.push(nw(`今年保費 <b>${money(now.payable)}</b>`) + nw(`（${state.m !== 'annual' ? `${mode.label}每期 ${money(now.perInstalment)}` : `約每月 ${money(now.payable / 12)}`}）`));
     if (inp.taxRate > 0) s1.push(`今年扣稅慳 ${money(r.tax.saved)}`);
     $('kTotalSub').innerHTML = s1.join('<br>');
 
@@ -491,24 +494,24 @@
     const b = r.bank, pl = r.plan;
     if (b.feasible) {
       $('kBank').innerHTML = `${money(b.monthly)}<small> / 月</small>`;
-      $('kBankSub').innerHTML = `儲 ${b.years} 年（${b.depositFrom}–${b.depositTo} 歲）<br>總共付出 <b>${money(b.totalOutlay)}</b>`;
+      $('kBankSub').innerHTML = `${nw(`儲 ${b.years} 年`)}${nw(`（${b.depositFrom}–${b.depositTo} 歲）`)}<br>${nw('總共付出')} ${nw(`<b>${money(b.totalOutlay)}</b>`)}`;
     } else {
       $('kBank').innerHTML = '<small>不適用</small>';
       $('kBankSub').innerHTML = '立即要用儲蓄交保費，<br>沒有時間預先儲錢';
     }
     $('kPlan').innerHTML = `${money(pl.monthly)}<small> / 月</small>`;
-    const s3 = [`供 ${pl.years} 年（${pl.depositFrom}–${pl.depositTo} 歲）`, `總共付出 <b>${money(pl.totalOutlay)}</b>`];
+    const s3 = [nw(`供 ${pl.years} 年`) + nw(`（${pl.depositFrom}–${pl.depositTo} 歲）`), `${nw('總共付出')} ${nw(`<b>${money(pl.totalOutlay)}</b>`)}`];
     if (b.feasible) {
       const dm = b.monthly - pl.monthly, dy = b.years - pl.years, dt = b.totalOutlay - pl.totalOutlay;
       const parts = [];
       if (Math.abs(dm) > 0.5) parts.push(`每月${dm > 0 ? '少' : '多'} ${money(Math.abs(dm))}`);
-      if (dy !== 0) parts.push(`${dy > 0 ? '少' : '多'}儲 ${Math.abs(dy)} 年`);
+      if (dy !== 0) parts.push(`${dy > 0 ? '少' : '多'}儲 ${Math.abs(dy)} 年`);
       if (Math.abs(dt) > 0.5) parts.push(dt > 0 ? `總共節省 ${money(dt)}` : `總共多付 ${money(-dt)}`);
-      if (parts.length) s3.push(`<span class="${dt > 0 ? 'good' : 'bad'}">比銀行${parts.join('、')}</span>`);
+      if (parts.length) s3.push(`<span class="${dt > 0 ? 'good' : 'bad'}">${parts.map((x, i) => nw(`${i === 0 ? '比銀行' : ''}${x}${i < parts.length - 1 ? '、' : ''}`)).join('')}</span>`);
     }
     if (r.cons) {
       const c = r.cons;
-      s3.push(`<span class="${c.fx.reachesTarget ? 'good' : 'bad'}">保守情景 ${pct(c.rate)}：${c.fx.reachesTarget ? '' : '只'}足夠支付至 ${reachText(c.fx, maxAgeAll())}</span>`);
+      s3.push(`<span class="${c.fx.reachesTarget ? 'good' : 'bad'}">${nw(`保守情景 ${pct(c.rate)}：`)}${nw(`${c.fx.reachesTarget ? '' : '只'}足夠支付至 ${reachText(c.fx, maxAgeAll())}`)}</span>`);
     }
     $('kPlanSub').innerHTML = s3.join('<br>');
     renderDelayKpi(inp, r);
@@ -525,10 +528,10 @@
     if (!ks.length) {
       $('kDelayTag').textContent = '';
       $('kDelay').innerHTML = `${money(r.peak.payable)}<small> / 年</small>`;
-      $('kDelaySub').innerHTML = `沒有時間再遲。完全不儲的話，${r.peak.age} 歲時每年要自行繳付（約每月 <b>${money(r.peak.payable / 12)}</b>）`;
+      $('kDelaySub').innerHTML = `沒有時間再遲。完全不儲的話，${r.peak.age} 歲時每年要自行繳付（約每月 <b>${money(r.peak.payable / 12)}</b>）`;
       return;
     }
-    $('kDelayTag').textContent = `遲 ${s5.delay} 年`;
+    $('kDelayTag').textContent = `遲 ${s5.delay} 年`;
     $('kDelay').innerHTML = `<div class="kd">${ks.map((k) => {
       const base = list[0][k], d = s5[k];
       const nm = k === 'bank' ? '銀行' : '儲蓄計劃';
@@ -539,9 +542,9 @@
     }).join('')}</div>`;
     const cu = !fixed && r.cons && ks.includes('plan') ? consUp(r.cons, 1) : null;
     $('kDelaySub').innerHTML = (fixed
-      ? `${s5.age} 歲才開始儲蓄，同樣每月 ${money(inp.monthlySaving)}，可支付至的年齡${consOn() ? `（儲蓄計劃按保守 ${pct(inp.planRate)}）` : ''}`
-      : `${s5.age} 歲才開始儲蓄，每月要儲的錢${cu ? `（儲蓄計劃按假設 ${pct(inp.planRate)}）` : ''}`)
-      + (cu ? `<br><span class="bad">${planTagCons(inp, r.cons)}：${money(cu.a.monthly)} → ${money(cu.b.monthly)}</span>` : '');
+      ? nw(`${s5.age} 歲才開始儲蓄，`) + nw(`同樣每月 ${money(inp.monthlySaving)}，`) + nw('可支付至的年齡') + (consOn() ? nw(`（儲蓄計劃按保守 ${pct(inp.planRate)}）`) : '')
+      : nw(`${s5.age} 歲才開始儲蓄，`) + nw('每月要儲的錢') + (cu ? nw(`（儲蓄計劃按假設 ${pct(inp.planRate)}）`) : ''))
+      + (cu ? `<br><span class="bad">${nw(`${planTagCons(inp, r.cons)}：`)}${nw(`${money(cu.a.monthly)} → ${money(cu.b.monthly)}`)}</span>` : '');
   }
 
   // 未撳嘅步驟唔顯示數字
@@ -568,11 +571,11 @@
       if (!res.feasible) { $(id).innerHTML = '<small>不適用</small>'; $(id + 'Sub').innerHTML = '立即要用儲蓄交保費，<br>沒有時間預先儲錢'; return; }
       $(id).innerHTML = res.runOutAge == null || res.lastPaidAge >= res.withdrawFrom
         ? `交到 ${reachShort(res, maxAge)}<small> 歲</small>` : '<small>連一年保費也不足以支付</small>';
-      const t = [`每月 ${money(res.monthly)} × ${res.years} 年，${res.withdrawFrom} 歲起交保費`];
-      if (res.reachesTarget) t.push(`✓ 足夠支付至 ${inp.endAge} 歲，仍剩 <b>${money(res.leftoverAtTarget)}</b>`);
+      const t = [`每月 ${money(res.monthly)} × ${res.years} 年，${res.withdrawFrom} 歲起交保費`];
+      if (res.reachesTarget) t.push(`✓ 足夠支付至 ${inp.endAge} 歲，仍剩 <b>${money(res.leftoverAtTarget)}</b>`);
       else {
-        t.push(`${res.runOutAge}–${inp.endAge} 歲要自行繳付 <b>${money(res.shortfall)}</b>`);
-        if (need.feasible) t.push(`如要支付至 ${inp.endAge} 歲，每月要儲 ${money(need.monthly)}`);
+        t.push(`${res.runOutAge}–${inp.endAge} 歲要自行繳付 <b>${money(res.shortfall)}</b>`);
+        if (need.feasible) t.push(`如要支付至 ${inp.endAge} 歲，每月要儲 ${money(need.monthly)}`);
       }
       $(id + 'Sub').innerHTML = t.join('<br>');
     };
@@ -582,7 +585,7 @@
     const fb = r.fixed[0].bank, fp = r.fixed[0].plan;
     if (fb.feasible && fp.feasible && fb.years > fp.years && fb.principal - fp.principal > 0.5) {
       const dpay = fb.reachesTarget && fp.reachesTarget ? 0 : fp.paidYears - fb.paidYears;
-      $('kPlanSub').innerHTML += `<br><span class="good">比銀行少供 ${fb.years - fp.years} 年、本金少 ${money(fb.principal - fp.principal)}${dpay > 0 ? `，多支付 ${dpay} 年` : dpay < 0 ? `，可支付年期少 ${-dpay} 年` : ''}</span>`;
+      $('kPlanSub').innerHTML += `<br><span class="good">${nw(`比銀行少供 ${fb.years - fp.years} 年、`)}${nw(`本金少 ${money(fb.principal - fp.principal)}${dpay ? '，' : ''}`)}${dpay > 0 ? nw(`多支付 ${dpay} 年`) : dpay < 0 ? nw(`可支付年期少 ${-dpay} 年`) : ''}</span>`;
     }
 
     renderDelayKpi(inp, r);
@@ -660,7 +663,7 @@
     return out.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`));
   }
   const reachShort = (fx, maxAge) => (fx.runOutAge == null ? `${maxAge}+` : `${fx.lastPaidAge}`);
-  const reachText = (fx, maxAge) => (fx.runOutAge == null ? `${maxAge} 歲以上` : fx.lastPaidAge < fx.withdrawFrom ? '一年都不足' : `${fx.lastPaidAge} 歲`);
+  const reachText = (fx, maxAge) => (fx.runOutAge == null ? `${maxAge} 歲以上` : fx.lastPaidAge < fx.withdrawFrom ? '一年都不足' : `${fx.lastPaidAge} 歲`);
 
   // ---------- 圖表 ----------
   const charts = {};
@@ -779,7 +782,7 @@
       b.disabled = (k === 'bank' && !canBank) || (k === 'delay' && !canDelay);
       b.setAttribute('aria-pressed', String(!!story[k] && !b.disabled));
     });
-    $('storyDelayLabel').textContent = delayS ? `遲 ${delayS.delay} 年才開始儲` : '遲儲';
+    $('storyDelayLabel').textContent = delayS ? `遲 ${delayS.delay} 年才開始儲` : '遲儲';
     $('storyAll').textContent = story.bank && story.plan && story.delay ? '全部收起' : '全部顯示';
     const maxAge = maxAgeAll();
     const fixed = inp.calc === 'fixed';
@@ -787,22 +790,22 @@
     const b = dep.bank, p = dep.plan;
     if (story.bank && canBank) {
       notes.push(['bank', '①', fixed
-        ? `銀行 ${pct(inp.bankRate)}：${b.depositFrom}–${b.depositTo} 歲每月儲 <b>${money(b.monthly)}</b>，儲 ${b.years} 年，足夠支付至 <b>${reachText(b, maxAge)}</b>${b.reachesTarget ? '' : `，之後須自行繳付 ${money(b.shortfall)}`}。`
-        : `銀行 ${pct(inp.bankRate)}：${b.depositFrom}–${b.depositTo} 歲每月要儲 <b>${money(b.monthly)}</b>，儲 ${b.years} 年，總共付出 <b>${money(b.totalOutlay)}</b>。`]);
+        ? `銀行 ${pct(inp.bankRate)}：${b.depositFrom}–${b.depositTo} 歲每月儲 <b>${money(b.monthly)}</b>，儲 ${b.years} 年，足夠支付至 <b>${reachText(b, maxAge)}</b>${b.reachesTarget ? '' : `，之後須自行繳付 ${money(b.shortfall)}`}。`
+        : `銀行 ${pct(inp.bankRate)}：${b.depositFrom}–${b.depositTo} 歲每月要儲 <b>${money(b.monthly)}</b>，儲 ${b.years} 年，總共付出 <b>${money(b.totalOutlay)}</b>。`]);
     }
     if (story.plan) {
       let t = fixed
-        ? `儲蓄計劃 ${pct(inp.planRate)}：${p.depositFrom}–${p.depositTo} 歲每月儲 <b>${money(p.monthly)}</b>，供 ${p.years} 年，足夠支付至 <b>${reachText(p, maxAge)}</b>${p.reachesTarget ? '' : `，之後須自行繳付 ${money(p.shortfall)}`}。`
-        : `儲蓄計劃 ${pct(inp.planRate)}：${p.depositFrom}–${p.depositTo} 歲每月要儲 <b>${money(p.monthly)}</b>，供 ${p.years} 年，總共付出 <b>${money(p.totalOutlay)}</b>。`;
+        ? `儲蓄計劃 ${pct(inp.planRate)}：${p.depositFrom}–${p.depositTo} 歲每月儲 <b>${money(p.monthly)}</b>，供 ${p.years} 年，足夠支付至 <b>${reachText(p, maxAge)}</b>${p.reachesTarget ? '' : `，之後須自行繳付 ${money(p.shortfall)}`}。`
+        : `儲蓄計劃 ${pct(inp.planRate)}：${p.depositFrom}–${p.depositTo} 歲每月要儲 <b>${money(p.monthly)}</b>，供 ${p.years} 年，總共付出 <b>${money(p.totalOutlay)}</b>。`;
       if (canBank) {
         if (fixed) {
           const dy = p.paidYears - b.paidYears;
-          if (dy !== 0) t += ` 同樣每月 ${money(p.monthly)}，比銀行<b class="${dy > 0 ? 'good' : 'bad'}">${dy > 0 ? '多' : '少'}交 ${Math.abs(dy)} 年</b>保費。`;
+          if (dy !== 0) t += ` 同樣每月 ${money(p.monthly)}，比銀行<b class="${dy > 0 ? 'good' : 'bad'}">${dy > 0 ? '多' : '少'}交 ${Math.abs(dy)} 年</b>保費。`;
         } else {
           const parts = [];
           const dm = b.monthly - p.monthly, dy = b.years - p.years, dt = b.totalOutlay - p.totalOutlay;
           if (Math.abs(dm) > 0.5) parts.push(`每月${dm > 0 ? '少' : '多'} ${money(Math.abs(dm))}`);
-          if (dy !== 0) parts.push(`${dy > 0 ? '少' : '多'}儲 ${Math.abs(dy)} 年`);
+          if (dy !== 0) parts.push(`${dy > 0 ? '少' : '多'}儲 ${Math.abs(dy)} 年`);
           if (Math.abs(dt) > 0.5) parts.push(dt > 0 ? `總共節省 ${money(dt)}` : `總共多付 ${money(-dt)}`);
           if (parts.length) t += ` 比銀行<b class="${dt > 0 ? 'good' : 'bad'}">${parts.join('、')}</b>。`;
         }
@@ -811,7 +814,7 @@
         const c = r.cons;
         t += ` 保守情景（回報 ${pct(c.rate)}）：${consReach(inp, c)}。`;
       }
-      if (p.withdrawFrom > inp.startAge) t += ` 要供滿才可以提取，${inp.startAge}–${p.withdrawFrom - 1} 歲保費仍然自行繳付。`;
+      if (p.withdrawFrom > inp.startAge) t += ` 要供滿才可以提取，${inp.startAge}–${p.withdrawFrom - 1} 歲保費仍然自行繳付。`;
       notes.push(['plan', '②', t]);
     }
     if (story.delay && canDelay) {
@@ -821,14 +824,14 @@
         const d = delayS[k];
         if (fixed) {
           const lost = base.paidYears - d.paidYears;
-          return `${nm}：同樣每月 ${money(d.monthly)}，由可支付至 ${reachText(base, maxAge)} 變成只足夠支付至 <b>${reachText(d, maxAge)}</b>${lost > 0 ? `（<b class="bad">少付 ${lost} 年</b>）` : ''}`;
+          return `${nm}：同樣每月 ${money(d.monthly)}，由可支付至 ${reachText(base, maxAge)} 變成只足夠支付至 <b>${reachText(d, maxAge)}</b>${lost > 0 ? `（<b class="bad">少付 ${lost} 年</b>）` : ''}`;
         }
         const up = d.monthly - base.monthly;
         const cu = k === 'plan' && r.cons ? consUp(r.cons, 1) : null;
         return `${nm}：每月由 ${money(base.monthly)} 變 <b>${money(d.monthly)}</b>（<b class="bad">多 ${money(up)}，+${pct(up / base.monthly, 0)}</b>）`
           + (cu ? `<br>${planTagCons(inp, r.cons)}：每月由 ${money(cu.a.monthly)} 變 <b>${money(cu.b.monthly)}</b>（<b class="bad">多 ${money(cu.up)}</b>）` : '');
       });
-      notes.push(['delay', '③', `遲 ${delayS.delay} 年（${delayS.age} 歲）才開始儲蓄：<br>${lines.join('<br>')}`]);
+      notes.push(['delay', '③', `遲 ${delayS.delay} 年（${delayS.age} 歲）才開始儲蓄：<br>${lines.join('<br>')}`]);
     }
     $('storyNotes').innerHTML = notes.length
       ? notes.map(([k, n, t]) => `<div class="story-note story-note--${k}"><span class="story-note__n">${n}</span><p>${t}</p></div>`).join('')
@@ -885,7 +888,7 @@
       if (!res || !res.feasible) return;
       datasets.push({
         type: 'bar', order: 2, deposit: true, monthly: res.monthly,
-        label: `${nm} ${pct(rate)} 供款：每月 ${money(res.monthly)} × ${res.years} 年`,
+        label: `${nm} ${pct(rate)} 供款：每月 ${money(res.monthly)} × ${res.years} 年`,
         data: ageList.map((a) => (a >= res.depositFrom && a <= res.depositTo ? res.annual : null)),
         backgroundColor: col, borderRadius: 2, maxBarThickness: 14, categoryPercentage: 0.8, barPercentage: 0.9,
       });
@@ -901,7 +904,7 @@
         const d = delayS[k];
         datasets.push({
           type: 'bar', order: 2, deposit: true, monthly: d.monthly,
-          label: `遲 ${delayS.delay} 年才開始儲（${k === 'bank' ? '銀行' : '儲蓄計劃'}）供款：每月 ${money(d.monthly)} × ${d.years} 年`,
+          label: `遲 ${delayS.delay} 年才開始儲（${k === 'bank' ? '銀行' : '儲蓄計劃'}）供款：每月 ${money(d.monthly)} × ${d.years} 年`,
           data: ageList.map((a) => (a >= d.depositFrom && a <= d.depositTo ? d.annual : null)),
           backgroundColor: stripes('delay-' + k), borderColor: COLORS.premium, borderWidth: 1, borderRadius: 2, maxBarThickness: 14, categoryPercentage: 0.8, barPercentage: 0.9,
         });
@@ -921,11 +924,11 @@
       const row = r.rows[c.dataIndex];
       return [line, ...plans.map((pl, i) => `  ${planName(pl)}：${money(row.parts[i])}`)];
     };
-    premiumLabels = [{ from: `${inp.startAge}歲`, to: `${inp.endAge}歲`, title: `${inp.startAge}–${inp.endAge} 歲總保費（${r.coverYears} 年）`, value: money(r.totalPayable), color: COLORS.premium, row: 0 }];
+    premiumLabels = [{ from: `${inp.startAge}歲`, to: `${inp.endAge}歲`, title: `${inp.startAge}–${inp.endAge} 歲總保費（${r.coverYears} 年）`, value: money(r.totalPayable), color: COLORS.premium, row: 0 }];
     const split = ck ? fixedSplit(inp, r, ck) : null;
     if (split) {
-      if (split.save.years > 0) premiumLabels.push({ from: `${split.save.from}歲`, to: `${split.save.to}歲`, title: `${ck.name}支付 ${split.save.from}–${split.save.to} 歲（${split.save.years} 年）`, value: money(split.save.amount), color: COLORS.premium, row: 1 });
-      if (split.out.years > 0) premiumLabels.push({ from: `${split.out.from}歲`, to: `${split.out.to}歲`, title: `錢用完，自行繳付 ${split.out.from}–${split.out.to} 歲（${split.out.years} 年）`, value: money(split.out.amount), color: outCol, row: 1 });
+      if (split.save.years > 0) premiumLabels.push({ from: `${split.save.from}歲`, to: `${split.save.to}歲`, title: `${ck.name}支付 ${split.save.from}–${split.save.to} 歲（${split.save.years} 年）`, value: money(split.save.amount), color: COLORS.premium, row: 1 });
+      if (split.out.years > 0) premiumLabels.push({ from: `${split.out.from}歲`, to: `${split.out.to}歲`, title: `錢用完，自行繳付 ${split.out.from}–${split.out.to} 歲（${split.out.years} 年）`, value: money(split.out.amount), color: outCol, row: 1 });
     }
     opts.layout = { padding: { top: 4 } };
     opts.scales.y.grace = split ? '55%' : '22%';
@@ -936,33 +939,33 @@
     const splitHtml = split ? (() => {
       const T = r.totalPayable;
       const seg = (cls, v) => (v > 0.5 ? `<span class="split__seg split__seg--${cls}" style="width:${(v / T) * 100}%"></span>` : '');
-      const item = (cls, label, x) => (x.amount > 0.5 ? `<div class="split__item"><i class="split__dot split__dot--${cls}"></i><span>${label}</span><b>${money(x.amount)}</b><small>${x.years} 年 · ${pct(x.amount / T, 0)}</small></div>` : '');
+      const item = (cls, label, x) => (x.amount > 0.5 ? `<div class="split__item"><i class="split__dot split__dot--${cls}"></i><span>${label}</span><b>${money(x.amount)}</b><small>${x.years} 年 · ${pct(x.amount / T, 0)}</small></div>` : '');
       return `<div class="split">
         <div class="split__bar">${seg('before', split.before.amount)}${seg('save', split.save.amount)}${seg('out', split.out.amount)}</div>
         <div class="split__items">
-          ${item('before', `${split.before.from}–${split.before.to} 歲供款期內自行繳付`, split.before)}
-          ${item('save', `${split.save.from}–${split.save.to} 歲由${ck.name}支付`, split.save)}
-          ${item('out', `${split.out.from}–${split.out.to} 歲錢用完，自行繳付`, split.out)}
+          ${item('before', `${split.before.from}–${split.before.to} 歲供款期內自行繳付`, split.before)}
+          ${item('save', `${split.save.from}–${split.save.to} 歲由${ck.name}支付`, split.save)}
+          ${item('out', `${split.out.from}–${split.out.to} 歲錢用完，自行繳付`, split.out)}
         </div></div>`;
     })() : '';
-    $('totalHero').innerHTML = `<div class="total-hero__main"><span>${inp.startAge}–${inp.endAge} 歲要交的保費，總共</span><b>${money(r.totalPayable)}</b>${inflTag(inp)}
-        <small>共 ${r.coverYears} 年 · 平均每年 ${money(avg)} · 約每月 ${money(avg / 12)}</small></div>
+    $('totalHero').innerHTML = `<div class="total-hero__main"><span>${inp.startAge}–${inp.endAge} 歲要交的保費，總共</span><b>${money(r.totalPayable)}</b>${inflTag(inp)}
+        <small>共 ${r.coverYears} 年 · 平均每年 ${money(avg)} · 約每月 ${money(avg / 12)}</small></div>
       <div class="total-hero__facts">
-        <div class="fact-now"><span>今年（${inp.currentAge} 歲）保費</span><b>${money(r.now.payable)}</b></div>
-        <div class="fact-peak"><span>${r.peak.age} 歲時保費</span><b>${money(r.peak.payable)}</b><em>是現在的 ${(r.peak.payable / r.now.payable).toFixed(1)} 倍</em></div>
+        <div class="fact-now"><span>今年（${inp.currentAge} 歲）保費</span><b>${money(r.now.payable)}</b></div>
+        <div class="fact-peak"><span>${r.peak.age} 歲時保費</span><b>${money(r.peak.payable)}</b><em>是現在的 ${(r.peak.payable / r.now.payable).toFixed(1)} 倍</em></div>
       </div>${mixHtml(inp, r)}${splitHtml}`;
 
     // 講清楚邊段邊個交
     const parts = [];
     const res = ck ? (inp.calc === 'fixed' ? ck.fx : r[ck.kind]) : null;
     if (!ck) {
-      if (inp.startAge > inp.currentAge) parts.push(`${inp.currentAge}–${inp.startAge - 1} 歲保費自行繳付`);
-      parts.push(`目標由 ${inp.startAge} 歲起用儲下的錢支付，直至 ${inp.endAge} 歲`);
+      if (inp.startAge > inp.currentAge) parts.push(`${inp.currentAge}–${inp.startAge - 1} 歲保費自行繳付`);
+      parts.push(`目標由 ${inp.startAge} 歲起用儲下的錢支付，直至 ${inp.endAge} 歲`);
     } else if (res && res.feasible) {
-      if (inp.startAge > inp.currentAge) parts.push(`${inp.currentAge}–${inp.startAge - 1} 歲自行繳付，同時儲錢`);
-      if (res.withdrawFrom > inp.startAge) parts.push(`${inp.startAge}–${Math.min(res.withdrawFrom - 1, inp.endAge)} 歲仍在${ck.name}供款期，未可以提取，保費都是自行繳付`);
-      if (saveR.length) parts.push(`${saveR.join('、')} 歲由${ck.name}支付`);
-      if (inp.calc === 'fixed' && res.runOutAge != null && res.runOutAge <= inp.endAge) parts.push(`${res.runOutAge} 歲起錢用完，要自行繳付`);
+      if (inp.startAge > inp.currentAge) parts.push(`${inp.currentAge}–${inp.startAge - 1} 歲自行繳付，同時儲錢`);
+      if (res.withdrawFrom > inp.startAge) parts.push(`${inp.startAge}–${Math.min(res.withdrawFrom - 1, inp.endAge)} 歲仍在${ck.name}供款期，未可以提取，保費都是自行繳付`);
+      if (saveR.length) parts.push(`${saveR.join('、')} 歲由${ck.name}支付`);
+      if (inp.calc === 'fixed' && res.runOutAge != null && res.runOutAge <= inp.endAge) parts.push(`${res.runOutAge} 歲起錢用完，要自行繳付`);
     }
     $('futureSub').textContent = '';
     $('futureWho').textContent = parts.length ? parts.join('；') + '。' : '';
@@ -978,7 +981,7 @@
       const row = r.rows.find((x) => x.age === a);
       const isNow = a === inp.currentAge;
       const x = isNow ? '現在' : `× ${(row.payable / r.now.payable).toFixed(1)}`;
-      return `<div class="ms${isNow ? ' ms--now' : ''}"><div class="ms__age">${a} 歲${a === r.peak.age && !isNow ? ' · 最高' : ''}</div><div class="ms__v">${money(row.payable)}</div><div class="ms__x">${x}</div></div>`;
+      return `<div class="ms${isNow ? ' ms--now' : ''}"><div class="ms__age">${a} 歲${a === r.peak.age && !isNow ? ' · 最高' : ''}</div><div class="ms__v">${money(row.payable)}</div><div class="ms__x">${x}</div></div>`;
     }).join('');
   }
 
@@ -989,12 +992,12 @@
       return `<div class="opt opt--na"><div class="opt__name"><span>${name}</span></div><div class="opt__big">不適用</div><div class="opt__note">${isBank ? '開始年齡等於現時年齡，沒有時間預先儲錢。可以將「由幾歲開始用儲蓄交保費」調遲一些再看。' : esc(res.reason)}</div></div>`;
     }
     const big = `${money(res.monthly)}<small> / 月</small>`;
-    const alt = `即每年 ${money(res.annual)}，供 ${res.years} 年`;
+    const alt = `即每年 ${money(res.annual)}，供 ${res.years} 年`;
     const isBest = best === res;
     const badge = isBest ? '<span class="best">★ 較划算</span>' : '';
     const vs = ''; // 兩個方案嘅差距改為喺下面大格（gapHtml）顯示
     const rows = [
-      ['供款期', `${res.depositFrom}–${res.depositTo} 歲（${res.years} 年）`],
+      ['供款期', `${res.depositFrom}–${res.depositTo} 歲（${res.years} 年）`],
       ['總本金', money(res.principal)],
       [isBank ? '利息替你支付了' : '回報替你支付了', money(res.interest), 'good'],
     ];
@@ -1002,11 +1005,11 @@
     rows.push(['總共要付出', `<b>${money(res.totalOutlay)}</b>`]);
     let note = '';
     if (!isBank) {
-      note = `供款期內假設不提取，${res.withdrawFrom} 歲起每年提取交保費。`;
-      if (res.outOfPocket > 0.5) note += `${inp.startAge}–${res.withdrawFrom - 1} 歲到期的保費（${money(res.outOfPocket)}）要另外用現金交。`;
+      note = `供款期內假設不提取，${res.withdrawFrom} 歲起每年提取交保費。`;
+      if (res.outOfPocket > 0.5) note += `${inp.startAge}–${res.withdrawFrom - 1} 歲到期的保費（${money(res.outOfPocket)}）要另外用現金交。`;
       note += '回報並非保證，以產品建議書為準。';
     } else {
-      note = `${inp.startAge} 歲起每年由戶口提取當年保費，餘額繼續收息。`;
+      note = `${inp.startAge} 歲起每年由戶口提取當年保費，餘額繼續收息。`;
     }
     return `<div class="opt opt--${kind}${isBest ? ' opt--best' : ''}"><div class="opt__name"><span>${name}</span>${badge}</div>
       <div class="opt__big">${big}</div><div class="opt__alt">${alt}</div>${vs}
@@ -1016,10 +1019,10 @@
   function consBlock(inp, c) {
     const fx = c.fx;
     let t = `<b>保守情景（回報 ${pct(c.rate)}）</b>：${consReach(inp, c)}`;
-    if (!fx.reachesTarget) t += `，${fx.runOutAge} 歲起儲蓄不足，之後共 <b>${money(fx.shortfall)}</b> 要自行繳付`;
-    else if (fx.leftoverAtTarget > 0.5) t += `，${inp.endAge} 歲仍剩 ${money(fx.leftoverAtTarget)}`;
+    if (!fx.reachesTarget) t += `，${fx.runOutAge} 歲起儲蓄不足，之後共 <b>${money(fx.shortfall)}</b> 要自行繳付`;
+    else if (fx.leftoverAtTarget > 0.5) t += `，${inp.endAge} 歲仍剩 ${money(fx.leftoverAtTarget)}`;
     t += '。';
-    if (!fx.reachesTarget && c.need.feasible) t += `<br>如要在保守情景下支付至 ${inp.endAge} 歲：每月儲 <b>${money(c.need.monthly)}</b>（多 ${money(c.need.monthly - fx.monthly)}）。`;
+    if (!fx.reachesTarget && c.need.feasible) t += `<br>如要在保守情景下支付至 ${inp.endAge} 歲：每月儲 <b>${money(c.need.monthly)}</b>（多 ${money(c.need.monthly - fx.monthly)}）。`;
     return `<div class="opt__cons">${t}</div>`;
   }
 
@@ -1040,7 +1043,7 @@
     const order = ['bank', 'plan'].filter((k) => show.includes(k));
     $('compare').classList.toggle('compare--one', order.length === 1);
     $('compare').innerHTML = order.map((k) => cards[k]).join('') + (order.length === 2 ? gapHtml(inp, r) : '') +
-      `<div class="baseline">如果完全不預先儲：${inp.startAge}–${inp.endAge} 歲要自行繳付 <b>${money(r.totalPayable)}</b>。${ok.length && saved > 0 ? `預先儲最多可節省 ${money(saved)}（${pct(saved / r.totalPayable)}）。` : ''}</div>`;
+      `<div class="baseline">如果完全不預先儲：${inp.startAge}–${inp.endAge} 歲要自行繳付 <b>${money(r.totalPayable)}</b>。${ok.length && saved > 0 ? `預先儲最多可節省 ${money(saved)}（${pct(saved / r.totalPayable)}）。` : ''}</div>`;
 
     drawTotals(inp, r);
     drawBalance(inp, story.bank ? r.bank : null, story.plan ? (r.cons ? r.cons.fx : r.plan) : null, !!r.cons);
@@ -1052,7 +1055,7 @@
   const gapBox = (cols, diff, extras) => `<div class="gap">${cols.join('')}
       <div class="gap__col gap__col--diff"><span class="gap__lbl">${diff.label}</span><b class="gap__big">${diff.big}</b>${diff.lines.map((l) => `<span>${l}</span>`).join('')}</div>
       ${extras.filter(Boolean).join('')}</div>`;
-  const yrsDiff = (d) => (d > 0 ? `少供 ${d} 年` : d < 0 ? `多供 ${-d} 年` : '');
+  const yrsDiff = (d) => (d > 0 ? `少供 ${d} 年` : d < 0 ? `多供 ${-d} 年` : '');
   // 撳最底嗰句：打開「遲儲的代價」再捲過去
   const delayLink = (txt) => `<button type="button" class="gap__delay" data-goto-delay>${txt}<span class="no-print"> 看遲儲的代價 →</span></button>`;
 
@@ -1064,7 +1067,7 @@
     const [win, lose, wk, lk] = diff > 0 ? [p, b, 'plan', 'bank'] : [b, p, 'bank', 'plan'];
     const gap = Math.abs(diff);
     const col = (k, x) => gapCol(k, `${NAME[k]} · ${pct(k === 'bank' ? inp.bankRate : inp.planRate)}`,
-      [`每月 ${money(x.monthly)} × ${x.years} 年`, `${x.depositFrom}–${x.depositTo} 歲供款`, `總共付出 ${money(x.totalOutlay)}`]);
+      [`每月 ${money(x.monthly)} × ${x.years} 年`, `${x.depositFrom}–${x.depositTo} 歲供款`, `總共付出 ${money(x.totalOutlay)}`]);
     const lines = [`比${NAME[lk]}少 ${pct(gap / lose.totalOutlay, 0)}`];
     const more = [yrsDiff(lose.years - win.years), lose.monthly - win.monthly > 0.5 ? `每月少儲 ${money(lose.monthly - win.monthly)}` : ''].filter(Boolean);
     if (more.length) lines.push(more.join(' · '));
@@ -1072,11 +1075,11 @@
     if (wk === 'plan' && r.cons && r.cons.need.feasible) {
       const cg = b.totalOutlay - r.cons.need.totalOutlay;
       cons = cg > 0
-        ? `<p class="gap__cons">即使回報減 ${state.cd}%（${pct(r.cons.rate)}），每月儲 ${money(r.cons.need.monthly)} 支付至 ${inp.endAge} 歲，總共仍比銀行儲蓄節省 <b>${money(cg)}</b>（少 ${pct(cg / b.totalOutlay, 0)}）。</p>`
+        ? `<p class="gap__cons">即使回報減 ${state.cd}%（${pct(r.cons.rate)}），每月儲 ${money(r.cons.need.monthly)} 支付至 ${inp.endAge} 歲，總共仍比銀行儲蓄節省 <b>${money(cg)}</b>（少 ${pct(cg / b.totalOutlay, 0)}）。</p>`
         : `<p class="gap__cons">如果回報減 ${state.cd}%（${pct(r.cons.rate)}），儲蓄計劃總共要付出 ${money(r.cons.need.totalOutlay)}，不再比銀行儲蓄節省。</p>`;
     }
     const s5 = r.scenarios[1];
-    const late = s5 && s5[wk].feasible ? delayLink(`越早開始越好：遲 ${s5.delay} 年才開始，${NAME[wk]}每月要多儲 <b>${money(s5[wk].monthly - win.monthly)}</b>。`) : '';
+    const late = s5 && s5[wk].feasible ? delayLink(`越早開始越好：遲 ${s5.delay} 年才開始，${NAME[wk]}每月要多儲 <b>${money(s5[wk].monthly - win.monthly)}</b>。`) : '';
     return gapBox([col('bank', b), col('plan', p)], { label: `選擇${NAME[wk]}，總共節省`, big: money(gap), lines }, [cons, late]);
   }
 
@@ -1085,30 +1088,30 @@
     if (!fb.feasible || !fp.feasible) return '';
     const maxAge = maxAgeAll();
     const col = (k, x) => gapCol(k, `${NAME[k]} · ${pct(k === 'bank' ? inp.bankRate : inp.planRate)}`,
-      [`支付至 ${reachText(x, maxAge)}`, `每月 ${money(x.monthly)} × ${x.years} 年`, `本金 ${money(x.principal)}`]);
+      [`支付至 ${reachText(x, maxAge)}`, `每月 ${money(x.monthly)} × ${x.years} 年`, `本金 ${money(x.principal)}`]);
     const dy = fb.years - fp.years, dp = fb.principal - fp.principal, dpay = fp.paidYears - fb.paidYears;
     const both = fb.reachesTarget && fp.reachesTarget;
     let big, lines = [];
     if (dy > 0 && dp > 0.5) {
-      big = `少供 ${dy} 年`;
+      big = `少供 ${dy} 年`;
       lines.push(`本金少 ${money(dp)}（少 ${pct(dp / fb.principal, 0)}）`);
     } else {
-      big = dpay > 0 ? `多支付 ${dpay} 年` : dpay < 0 ? `少支付 ${-dpay} 年` : '支付年期相同';
+      big = dpay > 0 ? `多支付 ${dpay} 年` : dpay < 0 ? `少支付 ${-dpay} 年` : '支付年期相同';
       if (dy) lines.push(yrsDiff(dy));
     }
     if (both) {
       const d = (fp.leftoverAtTarget || 0) - (fb.leftoverAtTarget || 0);
-      if (Math.abs(d) >= 1) lines.push(`到 ${inp.endAge} 歲${d > 0 ? '多' : '少'}剩 ${money(Math.abs(d))}`);
+      if (Math.abs(d) >= 1) lines.push(`到 ${inp.endAge} 歲${d > 0 ? '多' : '少'}剩 ${money(Math.abs(d))}`);
     } else if (dy > 0 && dp > 0.5) {
-      lines.push(dpay > 0 ? `仍可多支付 ${dpay} 年保費` : dpay < 0 ? `可支付年期少 ${-dpay} 年` : '支付年期一樣');
+      lines.push(dpay > 0 ? `仍可多支付 ${dpay} 年保費` : dpay < 0 ? `可支付年期少 ${-dpay} 年` : '支付年期一樣');
     }
     const s5 = r.fixed[1];
     let late = '';
     if (s5 && s5.plan.feasible) {
-      const head = `越早開始越好：遲 ${s5.delay} 年才開始，同樣每月儲 ${money(inp.monthlySaving)}，儲蓄計劃`;
+      const head = `越早開始越好：遲 ${s5.delay} 年才開始，同樣每月儲 ${money(inp.monthlySaving)}，儲蓄計劃`;
       if (s5.plan.reachesTarget && fp.reachesTarget) {
         const less = (fp.leftoverAtTarget || 0) - (s5.plan.leftoverAtTarget || 0);
-        if (less > 0.5) late = delayLink(`${head}到 ${inp.endAge} 歲剩餘少 <b>${money(less)}</b>。`);
+        if (less > 0.5) late = delayLink(`${head}到 ${inp.endAge} 歲剩餘少 <b>${money(less)}</b>。`);
       } else late = delayLink(`${head}只足夠支付至 <b>${reachText(s5.plan, maxAge)}</b>。`);
     }
     return gapBox([col('bank', fb), col('plan', fp)], { label: `同樣每月儲 ${money(inp.monthlySaving)}，儲蓄計劃`, big, lines }, [late]);
@@ -1117,9 +1120,9 @@
   function drawTotals(inp, r) {
     // 總共要拎出嚟：橫條
     const tot = [
-      { name: `銀行 ${pct(inp.bankRate)}`, kind: 'bank', v: r.bank.feasible ? r.bank.totalOutlay : null, sub: r.bank.feasible ? `每月 ${money(r.bank.monthly)} × ${r.bank.years} 年` : '沒有時間預先儲' },
-      { name: `儲蓄計劃 ${pct(inp.planRate)}`, kind: 'plan', v: r.plan.totalOutlay, sub: `每月 ${money(r.plan.monthly)} × ${r.plan.years} 年${r.plan.outOfPocket > 0.5 ? ' ＋ 自行繳付部分保費' : ''}` },
-      { name: '完全不儲', kind: 'none', v: r.totalPayable, sub: `${inp.startAge}–${inp.endAge} 歲全部自行繳付` },
+      { name: `銀行 ${pct(inp.bankRate)}`, kind: 'bank', v: r.bank.feasible ? r.bank.totalOutlay : null, sub: r.bank.feasible ? `每月 ${money(r.bank.monthly)} × ${r.bank.years} 年` : '沒有時間預先儲' },
+      { name: `儲蓄計劃 ${pct(inp.planRate)}`, kind: 'plan', v: r.plan.totalOutlay, sub: `每月 ${money(r.plan.monthly)} × ${r.plan.years} 年${r.plan.outOfPocket > 0.5 ? ' ＋ 自行繳付部分保費' : ''}` },
+      { name: '完全不儲', kind: 'none', v: r.totalPayable, sub: `${inp.startAge}–${inp.endAge} 歲全部自行繳付` },
     ];
     for (let i = tot.length - 1; i >= 0; i--) if (tot[i].kind !== 'none' && !story[tot[i].kind]) tot.splice(i, 1);
     const tmax = Math.max(...tot.map((x) => x.v || 0));
@@ -1166,19 +1169,19 @@
       ? `<span class="${fx.reachesTarget ? 'ok' : 'short'}">交到 ${reachText(fx, maxAge)}</span>`
       : '<span class="short">連一年保費也不足以支付</span>';
     const rows = [
-      ['供款', `每月 ${money(fx.monthly)} × ${fx.years} 年（${fx.depositFrom}–${fx.depositTo} 歲）`],
+      ['供款', `每月 ${money(fx.monthly)} × ${fx.years} 年（${fx.depositFrom}–${fx.depositTo} 歲）`],
       ['總本金', money(fx.principal)],
-      ['開始提取交保費', `${fx.withdrawFrom} 歲`],
-      ['由儲蓄交了', `${fx.paidYears} 年保費`],
+      ['開始提取交保費', `${fx.withdrawFrom} 歲`],
+      ['由儲蓄交了', `${fx.paidYears} 年保費`],
     ];
     if (fx.before > 0.5) rows.push(['供款期內要自行繳付', money(fx.before), 'warn']);
-    if (fx.reachesTarget) rows.push([`交到 ${inp.endAge} 歲仍剩`, money(fx.leftoverAtTarget), 'good']);
-    else rows.push([`${fx.runOutAge}–${inp.endAge} 歲要自行繳付`, money(fx.shortfall), 'warn']);
+    if (fx.reachesTarget) rows.push([`交到 ${inp.endAge} 歲仍剩`, money(fx.leftoverAtTarget), 'good']);
+    else rows.push([`${fx.runOutAge}–${inp.endAge} 歲要自行繳付`, money(fx.shortfall), 'warn']);
     const need = r[kind];
-    const tip = !fx.reachesTarget && need.feasible ? `如要支付至 ${inp.endAge} 歲，每月要儲 <b>${money(need.monthly)}</b>（多 ${money(need.monthly - fx.monthly)}）。` : '';
-    const note = (isBank ? `${fx.withdrawFrom} 歲起每年由戶口提取當年保費，餘額繼續收息。` : `供款期內假設不提取，${fx.withdrawFrom} 歲起每年提取交保費，餘額繼續滾存。回報並非保證。`) + (fx.runOutAge != null ? ` ${fx.runOutAge} 歲那年只足夠支付 ${money(fx.partial)}。` : '');
+    const tip = !fx.reachesTarget && need.feasible ? `如要支付至 ${inp.endAge} 歲，每月要儲 <b>${money(need.monthly)}</b>（多 ${money(need.monthly - fx.monthly)}）。` : '';
+    const note = (isBank ? `${fx.withdrawFrom} 歲起每年由戶口提取當年保費，餘額繼續收息。` : `供款期內假設不提取，${fx.withdrawFrom} 歲起每年提取交保費，餘額繼續滾存。回報並非保證。`) + (fx.runOutAge != null ? ` ${fx.runOutAge} 歲那年只足夠支付 ${money(fx.partial)}。` : '');
     return `<div class="opt opt--${kind}${isBest ? ' opt--best' : ''}"><div class="opt__name"><span>${name}</span>${isBest ? '<span class="best">★ 可支付最久</span>' : ''}</div>
-      <div class="opt__big">${big}</div><div class="opt__alt">目標：${inp.startAge}–${inp.endAge} 歲</div>
+      <div class="opt__big">${big}</div><div class="opt__alt">目標：${inp.startAge}–${inp.endAge} 歲</div>
       <dl>${rows.map(([k, v, c]) => `<dt>${k}</dt><dd class="${c || ''}">${v}</dd>`).join('')}</dl>
       ${tip ? `<div class="opt__vs">${tip}</div>` : ''}
       <div class="opt__note">${note}</div></div>`;
@@ -1195,7 +1198,7 @@
     const order = ['bank', 'plan'].filter((k) => show.includes(k));
     $('compare').classList.toggle('compare--one', order.length === 1);
     $('compare').innerHTML = order.map((k) => cards[k]).join('') + (order.length === 2 ? gapHtmlFixed(inp, r, fb, fp) : '') +
-      `<div class="baseline">目標 ${inp.startAge}–${inp.endAge} 歲總保費 <b>${money(r.totalPayable)}</b>，${r.peak.age} 歲時一年要 ${money(r.peak.payable)}。</div>`;
+      `<div class="baseline">目標 ${inp.startAge}–${inp.endAge} 歲總保費 <b>${money(r.totalPayable)}</b>，${r.peak.age} 歲時一年要 ${money(r.peak.payable)}。</div>`;
 
     // 可支付至幾歲：橫條（以目標年數為 100%）
     const target = inp.endAge - inp.startAge + 1;
@@ -1211,11 +1214,11 @@
       const paidIn = Math.max(0, Math.min(fx.lastPaidAge, inp.endAge) - fx.withdrawFrom + 1);
       const w = (paidIn / target) * 100;
       return `<div class="hbar${best === fx ? ' hbar--best' : ''}">
-        <div class="hbar__name"><b>${x.name}</b><span>每月 ${money(fx.monthly)} × ${fx.years} 年</span></div>
+        <div class="hbar__name"><b>${x.name}</b><span>每月 ${money(fx.monthly)} × ${fx.years} 年</span></div>
         <div class="hbar__track hbar__track--age"><span class="bar bar--gap" style="width:${Math.max(startOff, 0)}%"></span><span class="bar bar--${x.kind}" style="width:${w}%"></span></div>
-        <div class="hbar__v">交到 ${reachText(fx, maxAge)}<span class="${fx.reachesTarget ? '' : 'miss'}">${fx.reachesTarget ? `✓ 足夠支付至 ${inp.endAge} 歲` : `之後自行繳付 ${money(fx.shortfall)}`}</span></div>
+        <div class="hbar__v">交到 ${reachText(fx, maxAge)}<span class="${fx.reachesTarget ? '' : 'miss'}">${fx.reachesTarget ? `✓ 足夠支付至 ${inp.endAge} 歲` : `之後自行繳付 ${money(fx.shortfall)}`}</span></div>
       </div>`;
-    }).join('') + `<p class="hint">長條代表目標 ${inp.startAge}–${inp.endAge} 歲內，由儲蓄支付了多少年。</p>`;
+    }).join('') + `<p class="hint">長條代表目標 ${inp.startAge}–${inp.endAge} 歲內，由儲蓄支付了多少年。</p>`;
     drawBalance(inp, story.bank ? fb : null, story.plan ? fp : null);
   }
 
@@ -1227,24 +1230,24 @@
     $('keyExtraText').textContent = '延遲後少付的年數';
     const base = r.fixed[0][k];
     const rows = r.fixed.filter((s) => s[k].feasible).map((s) => ({
-      title: s.delay === 0 ? '現在開始' : `遲 ${s.delay} 年`, age: `${s.age} 歲開始儲`, fx: s[k], lost: base.paidYears - s[k].paidYears,
+      title: s.delay === 0 ? '現在開始' : `遲 ${s.delay} 年`, age: `${s.age} 歲開始儲`, fx: s[k], lost: base.paidYears - s[k].paidYears,
     }));
     const max = Math.max(...rows.map((x) => x.fx.paidYears), 1);
     const s5 = rows[1];
     const dl = s5 ? s5.title : '';
     const bothOk = s5 && base.reachesTarget && s5.fx.reachesTarget;
     const lead = s5
-      ? (!bothOk && s5.lost > 0 ? `${dl}才開始儲蓄，由可支付至 <b class="calm">${reachText(base, maxAge)}</b> 變成只足夠支付至 <b>${reachText(s5.fx, maxAge)}</b>（少付 ${s5.lost} 年）` : `${dl}才開始儲蓄，到 ${inp.endAge} 歲剩餘金額由 <b class="calm">${money(base.leftoverAtTarget || 0)}</b> 變為 <b>${money(s5.fx.leftoverAtTarget || 0)}</b>`)
-      : `${inp.startAge} 歲就要開始用儲蓄交保費，沒有時間再遲；如果不儲，就要如下全部自行繳付`;
+      ? (!bothOk && s5.lost > 0 ? `${dl}才開始儲蓄，由可支付至 <b class="calm">${reachText(base, maxAge)}</b> 變成只足夠支付至 <b>${reachText(s5.fx, maxAge)}</b>（少付 ${s5.lost} 年）` : `${dl}才開始儲蓄，到 ${inp.endAge} 歲剩餘金額由 <b class="calm">${money(base.leftoverAtTarget || 0)}</b> 變為 <b>${money(s5.fx.leftoverAtTarget || 0)}</b>`)
+      : `${inp.startAge} 歲就要開始用儲蓄交保費，沒有時間再遲；如果不儲，就要如下全部自行繳付`;
     $('delayLead').innerHTML = `<span class="delay-lead__tag">${esc(f.label)}</span>${lead}${f.note ? `<span class="hint">（${f.note}）</span>` : ''}`;
     $('delayLadder').innerHTML = rows.map((x, i) => {
       const w = (x.fx.paidYears / max) * 100;
       const lw = (Math.max(x.lost, 0) / max) * 100;
-      const detail = `本金 ${money(x.fx.principal)}，${x.fx.withdrawFrom} 歲起交 ${x.fx.paidYears} 年` + (x.fx.reachesTarget ? ` · 到 ${inp.endAge} 歲仍剩 ${money(x.fx.leftoverAtTarget)}` : ` · ${x.fx.runOutAge}–${inp.endAge} 歲要自行繳付 ${money(x.fx.shortfall)}`);
+      const detail = `本金 ${money(x.fx.principal)}，${x.fx.withdrawFrom} 歲起交 ${x.fx.paidYears} 年` + (x.fx.reachesTarget ? ` · 到 ${inp.endAge} 歲仍剩 ${money(x.fx.leftoverAtTarget)}` : ` · ${x.fx.runOutAge}–${inp.endAge} 歲要自行繳付 ${money(x.fx.shortfall)}`);
       return `<div class="rung${i === 0 ? ' rung--now' : ''}">
         <div class="rung__who"><b>${x.title}</b><span>${x.age}</span></div>
         <div class="rung__bar"><span class="bar bar--${k}" style="width:${w}%"></span><span class="bar bar--extra" style="width:${lw}%"></span></div>
-        <div class="rung__num"><b>交到 ${reachText(x.fx, maxAge)}</b><span>${i === 0 ? (x.fx.runOutAge == null ? '錢用不全部' : `交 ${x.fx.paidYears} 年`) : x.fx.reachesTarget && base.reachesTarget ? `${inp.endAge} 歲剩錢少 ${money(base.leftoverAtTarget - x.fx.leftoverAtTarget)}` : x.lost > 0 ? `少付 ${x.lost} 年` : '一樣交到'}</span></div>
+        <div class="rung__num"><b>交到 ${reachText(x.fx, maxAge)}</b><span>${i === 0 ? (x.fx.runOutAge == null ? '錢用不全部' : `交 ${x.fx.paidYears} 年`) : x.fx.reachesTarget && base.reachesTarget ? `${inp.endAge} 歲剩錢少 ${money(base.leftoverAtTarget - x.fx.leftoverAtTarget)}` : x.lost > 0 ? `少付 ${x.lost} 年` : '一樣交到'}</span></div>
         <div class="rung__detail">${detail}</div>
       </div>`;
     }).join('');
@@ -1263,8 +1266,8 @@
     $('keyExtraText').textContent = '遲了每月要多儲';
     const base = r.scenarios[0][k];
     const rows = r.scenarios.filter((s) => s[k].feasible).map((s) => ({
-      title: s.delay === 0 ? '現在開始' : `遲 ${s.delay} 年`,
-      age: `${s.age} 歲開始儲`,
+      title: s.delay === 0 ? '現在開始' : `遲 ${s.delay} 年`,
+      age: `${s.age} 歲開始儲`,
       res: s[k],
       up: s[k].monthly - base.monthly,
       extraTotal: s[k].totalOutlay - base.totalOutlay,
@@ -1274,7 +1277,7 @@
     const s5 = rows[1];
     const lead = s5
       ? `${s5.title}才開始儲蓄，每月要由 <b class="calm">${money(base.monthly)}</b> 加到 <b>${money(s5.res.monthly)}</b>（+${pct(s5.up / base.monthly, 0)}）`
-      : `${inp.startAge} 歲就要開始用儲蓄交保費，沒有時間再遲；如果不儲，就要如下全部自行繳付`;
+      : `${inp.startAge} 歲就要開始用儲蓄交保費，沒有時間再遲；如果不儲，就要如下全部自行繳付`;
     const showCons = k === 'plan' && r.cons;
     const cu5 = showCons && s5 ? consUp(r.cons, 1) : null;
     const consLead = cu5 ? `<span class="delay-cons">${planTagCons(inp, r.cons)}：每月要由 <b>${money(cu5.a.monthly)}</b> 加到 <b>${money(cu5.b.monthly)}</b>（每月多 ${money(cu5.up)}）</span>` : '';
@@ -1283,11 +1286,11 @@
     $('delayLadder').innerHTML = rows.map((x, i) => {
       const baseW = (base.monthly / max) * 100;
       const extraW = (Math.max(x.up, 0) / max) * 100;
-      const detail = `供 ${x.res.years} 年（${x.res.depositFrom}–${x.res.depositTo} 歲）· 總共付出 ${money(x.res.totalOutlay)}` +
+      const detail = `供 ${x.res.years} 年（${x.res.depositFrom}–${x.res.depositTo} 歲）· 總共付出 ${money(x.res.totalOutlay)}` +
         (i > 0 && x.extraTotal > 1000 ? `（多 ${money(x.extraTotal)}）` : '') +
         (x.res.outOfPocket > 0.5 ? ` · 另加自行繳付保費 ${money(x.res.outOfPocket)}` : '');
       const cs = showCons ? r.cons.scen[r.scenarios.findIndex((s) => s[k] === x.res)] : null;
-      const consTxt = cs && cs.feasible ? `<span class="rung__cons">保守 ${pct(r.cons.rate)}<span class="no-print">（要支付至 ${inp.endAge} 歲）</span>：每月要儲 ${money(cs.monthly)}${i > 0 ? `（多 ${money(cs.monthly - r.cons.scen[0].monthly)}）` : ''}</span>` : '';
+      const consTxt = cs && cs.feasible ? `<span class="rung__cons">保守 ${pct(r.cons.rate)}<span class="no-print">（要支付至 ${inp.endAge} 歲）</span>：每月要儲 ${money(cs.monthly)}${i > 0 ? `（多 ${money(cs.monthly - r.cons.scen[0].monthly)}）` : ''}</span>` : '';
       return `<div class="rung${i === 0 ? ' rung--now' : ''}">
         <div class="rung__who"><b>${x.title}</b><span>${x.age}</span></div>
         <div class="rung__bar"><span class="bar bar--${k}" style="width:${baseW}%"></span><span class="bar bar--extra" style="width:${extraW}%"></span></div>
@@ -1303,8 +1306,8 @@
     const at = (age) => r.rows.find((x) => x.age === age);
     const marks = [65, 75, 85, 95].filter((a) => a >= inp.startAge && a <= inp.endAge && a !== r.peak.age).slice(0, 2);
     const list = [...marks.map(at), r.peak].sort((a, b) => a.age - b.age);
-    $('noSave').innerHTML = `<div class="nosave__head"><b>如果完全不儲</b>：${inp.startAge}–${inp.endAge} 歲的保費全部要自行繳付，總共 ${money(r.totalPayable)}，而且越老越貴——通常已經退休、沒有收入。</div>
-      <div class="nosave__row">${list.map((x) => `<div class="nosave__cell"><span>${x.age} 歲時每年要交</span><b>${money(x.payable)}</b><small>約每月 ${money(x.payable / 12)}</small></div>`).join('')}</div>`;
+    $('noSave').innerHTML = `<div class="nosave__head"><b>如果完全不儲</b>：${inp.startAge}–${inp.endAge} 歲的保費全部要自行繳付，總共 ${money(r.totalPayable)}，而且越老越貴——通常已經退休、沒有收入。</div>
+      <div class="nosave__row">${list.map((x) => `<div class="nosave__cell"><span>${x.age} 歲時每年要交</span><b>${money(x.payable)}</b><small>約每月 ${money(x.payable / 12)}</small></div>`).join('')}</div>`;
   }
 
   // 按年齡段計平均每年升幅（複合）
@@ -1328,9 +1331,9 @@
     const sign = (v) => (v > 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
     const heat = (v) => (v >= 0.06 ? 'hot' : v >= 0.03 ? 'warm' : v < -0.0005 ? 'down' : 'mild');
     return `<div class="growth">
-      <div class="growth__main"><span>由 ${g.from} 歲到 ${g.to} 歲，保費平均每年升</span><b>${sign(g.overall)}</b>
+      <div class="growth__main"><span>由 ${g.from} 歲到 ${g.to} 歲，保費平均每年升</span><b>${sign(g.overall)}</b>
         <small>${money(r.rows[0].payable)} → ${money(r.rows[r.rows.length - 1].payable)}${inp.inflation > 0 ? `，當中年齡升幅平均 ${(ageGrowth(r, inp) * 100).toFixed(1)}% ＋ 保費表額外加價每年 ${pct(inp.inflation)}` : '，只計年齡增長（未計保費表額外加價）'}</small></div>
-      <div class="growth__bands">${g.bands.map((b) => `<div class="gb gb--${heat(b.rate)}"><span>${b.s}→${b.e} 歲</span><b>${sign(b.rate)}</b><small>每年</small></div>`).join('')}</div>
+      <div class="growth__bands">${g.bands.map((b) => `<div class="gb gb--${heat(b.rate)}"><span>${b.s}→${b.e} 歲</span><b>${sign(b.rate)}</b><small>每年</small></div>`).join('')}</div>
     </div>`;
   }
 
@@ -1371,14 +1374,14 @@
       `保費表：${allPlans().map((pl) => { const p = DATA.products[pl.productId]; return `${p.name}（${p.en}）${dateZh(p.effective)}生效${p.supplementary ? '，只計附加保障保費' : ''}`; }).join('；')}。${allPlans().length > 1 ? '多份計劃的保費逐年合併計算。' : ''}年齡以最接近生日年齡計。`,
       inp.inflation > 0 ? `保費表每年額外加價假設 ${pct(inp.inflation)}（醫療通脹），在年齡升幅之上，由現時年齡起每年複合計算。` : '未計保費表額外加價：只反映現行保費表隨年齡上升。',
       `繳費方式：${modeInfo().label}${state.m !== 'annual' ? `（每期 = 年繳保費 × ${modeInfo().factor}，全年等於年繳 × ${(modeInfo().factor * modeInfo().periods).toFixed(2)}）` : ''}${inp.levy ? '；已加 0.1% 保費徵費（未計徵費上限）' : '；未計保費徵費'}。`,
-      r.bank.feasible ? `銀行儲蓄：年利率 ${pct(inp.bankRate)}，由 ${inp.currentAge} 歲儲到 ${inp.startAge - 1} 歲，${inp.startAge} 歲起每年提取。` : '銀行儲蓄：立即要用儲蓄交保費，沒有時間預先儲錢，不適用。',
-      `儲蓄計劃：${consOn() && inp.calc === 'fixed' ? `保守情景，回報按 ${pct(consRate() / 100)} 計（假設回報 ${pct(state.pr / 100)} 減 ${state.cd}%）` : `假設年回報 ${pct(inp.planRate)}`}，供款 ${inp.planYears} 年，供款期後才開始提取；未供滿之前到期的保費要自行繳付。${r.cons ? `保守情景：供款不變，回報減 ${state.cd}%（${pct(r.cons.rate)}）計算足夠支付至幾歲。` : ''}`,
+      r.bank.feasible ? `銀行儲蓄：年利率 ${pct(inp.bankRate)}，由 ${inp.currentAge} 歲儲到 ${inp.startAge - 1} 歲，${inp.startAge} 歲起每年提取。` : '銀行儲蓄：立即要用儲蓄交保費，沒有時間預先儲錢，不適用。',
+      `儲蓄計劃：${consOn() && inp.calc === 'fixed' ? `保守情景，回報按 ${pct(consRate() / 100)} 計（假設回報 ${pct(state.pr / 100)} 減 ${state.cd}%）` : `假設年回報 ${pct(inp.planRate)}`}，供款 ${inp.planYears} 年，供款期後才開始提取；未供滿之前到期的保費要自行繳付。${r.cons ? `保守情景：供款不變，回報減 ${state.cd}%（${pct(r.cons.rate)}）計算足夠支付至幾歲。` : ''}`,
       inp.calc === 'fixed'
         ? `每月定額儲蓄：每月 ${money(inp.monthlySaving)}，每月月初供款、按月複息，每年年初提取當年保費；錢用完之後的保費要自行繳付。`
         : '兩者均假設每月月初供款、按月複息（以年利率計），每年年初提取當年保費，最後餘額為零。',
     ];
     const taxLine = inp.taxRate > 0
-      ? `扣稅：按邊際稅率 ${pct(inp.taxRate, 0)}，今年可慳 <strong class="tax-hl">${money(r.tax.saved)}</strong>；${inp.startAge}–${inp.endAge} 歲累計約慳 <strong class="tax-hl">${money(r.tax.lifetimeSaved)}</strong>（每年最多扣 HK$8,000，假設稅制不變）。`
+      ? `扣稅：按邊際稅率 ${pct(inp.taxRate, 0)}，今年可慳 <strong class="tax-hl">${money(r.tax.saved)}</strong>；${inp.startAge}–${inp.endAge} 歲累計約慳 <strong class="tax-hl">${money(r.tax.lifetimeSaved)}</strong>（每年最多扣 HK$8,000，假設稅制不變）。`
       : `扣稅：自願醫保合資格保費每名受保人每年最多可扣稅 HK$8,000，按最高累進稅率 17% 計，<strong class="tax-hl">每年最多慳 ${money(C.TAX_CAP * 0.17)}</strong>（上面數字未計扣稅；在左邊選邊際稅率可以計及）。`;
     $('assumptions').innerHTML = list.map((t) => `<li>${esc(t)}</li>`).join('') + `<li class="tax-li">${taxLine}</li>`;
   }

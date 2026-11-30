@@ -771,3 +771,11 @@ details.more[open] summary::before { content: "▾ "; }
   .kpi__s span, .kpi__s b { font-size: inherit; }
 }
 @media print { .rung__detail { font-size: 10px; line-height: 1.4; } }
+
+/* 換行：避免最尾一兩個字孤零零跌落下一行；標題、短句平均分兩行 */
+body { text-wrap: pretty; }
+h1, h2, h3, .kpi__q, .gap__lbl, .opt__name, .mini-title, .tag, .delay-lead, .gap__cons, .kpi__s > span { text-wrap: balance; }
+/* 頂部第 4 格：銀碼大時數值自動落下一行，唔好頂出格邊 */
+.kd__row { flex-wrap: wrap; row-gap: 0; }
+.kd__v { margin-left: auto; }
+.nw { display: inline-block; max-width: 100%; }
