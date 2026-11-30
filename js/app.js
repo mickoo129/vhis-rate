@@ -722,6 +722,16 @@
     },
   };
   Chart.register(totalLabelPlugin);
+  // 圖例同圖之間留少少位（唔好貼住下面個圖）
+  Chart.register({
+    id: 'legendGap',
+    beforeInit(chart) {
+      const lg = chart.legend;
+      if (!lg) return;
+      const fit = lg.fit;
+      lg.fit = function () { fit.call(this); this.height += 10; };
+    },
+  });
   function chart(id, config) {
     if (charts[id]) {
       charts[id].data = config.data;
@@ -880,10 +890,10 @@
     // 「60 歲前自行繳付」：開始用儲蓄交保費之前，保費本身都係自己交（唔係儲蓄唔夠要補）
     const firstSave = ageList.find((x) => pm[x] === 'save' || pm[x] === 'target');
     const selfBefore = selfR.length === 1 && firstSave != null && ageList.every((x) => pm[x] !== 'self' || x < firstSave);
-    if (selfR.length) datasets.push({ rank: 4, label: selfBefore ? `${firstSave} 歲前自行繳付（${selfR[0]}歲）` : `自行繳付（${selfR.join('、')}歲）`, data: [], borderColor: selfCol, backgroundColor: selfCol, legendOnly: true });
-    if (saveR.length) datasets.push({ rank: 3, label: `由${ck.name}支付（${saveR.join('、')}歲）`, data: [], borderColor: saveCol, backgroundColor: saveCol, legendOnly: true });
-    if (targetR.length) datasets.push({ rank: 3, label: `目標用儲蓄交（${targetR.join('、')}歲）`, data: [], borderColor: saveCol, backgroundColor: saveCol, legendOnly: true });
-    if (outR.length) datasets.push({ rank: 5, label: `錢用完，自行繳付（${outR.join('、')}歲）`, data: [], borderColor: outCol, backgroundColor: outCol, legendOnly: true });
+    if (selfR.length) datasets.push({ rank: 1, label: selfBefore ? `${firstSave} 歲前自行繳付（${selfR[0]}歲）` : `自行繳付（${selfR.join('、')}歲）`, data: [], borderColor: selfCol, backgroundColor: selfCol, legendOnly: true });
+    if (saveR.length) datasets.push({ rank: 2, label: `由${ck.name}支付（${saveR.join('、')}歲）`, data: [], borderColor: saveCol, backgroundColor: saveCol, legendOnly: true });
+    if (targetR.length) datasets.push({ rank: 2, label: `目標用儲蓄交（${targetR.join('、')}歲）`, data: [], borderColor: saveCol, backgroundColor: saveCol, legendOnly: true });
+    if (outR.length) datasets.push({ rank: 3, label: `錢用完，自行繳付（${outR.join('、')}歲）`, data: [], borderColor: outCol, backgroundColor: outCol, legendOnly: true });
     if (inp.inflation > 0) {
       datasets.push({ rank: 6, label: '只計年齡升幅（未計額外加價）', data: r.rows.map((x) => x.table * mode.factor * mode.periods * (1 + inp.levy)), borderColor: COLORS.table, borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5, fill: false, tension: 0.2 });
     }
@@ -892,7 +902,7 @@
     const depBar = (res, nm, rate, col) => {
       if (!res || !res.feasible) return;
       datasets.push({
-        type: 'bar', order: 2, deposit: true, monthly: res.monthly, rank: nm === '銀行' ? 1 : 2,
+        type: 'bar', order: 2, deposit: true, monthly: res.monthly, rank: nm === '銀行' ? 4 : 5,
         label: `${nm} ${pct(rate)} 供款：每月 ${money(res.monthly)} × ${res.years} 年`,
         data: ageList.map((a) => (a >= res.depositFrom && a <= res.depositTo ? res.annual : null)),
         backgroundColor: col, borderRadius: 2, maxBarThickness: 14, categoryPercentage: 0.8, barPercentage: 0.9,
