@@ -878,8 +878,8 @@
       label: '全年保費', order: 1, data: r.rows.map((x) => x.payable), pointRadius: 0, borderWidth: 2.5, tension: 0.2, fill: true,
       borderColor: selfCol, backgroundColor: 'rgba(154,163,178,.14)',
       segment: {
-        borderColor: (c) => (isSave(c.p1DataIndex) ? saveCol : isOut(c.p1DataIndex) ? outCol : selfCol),
-        backgroundColor: (c) => (isSave(c.p1DataIndex) ? 'rgba(179,38,30,.12)' : isOut(c.p1DataIndex) ? 'rgba(75,85,99,.16)' : 'rgba(154,163,178,.14)'),
+        borderColor: (c) => (isSave(c.p1DataIndex) ? saveCol : selfCol), // 錢用完嗰段同「自行繳付」用同一隻灰（圖例合併做一粒）
+        backgroundColor: (c) => (isSave(c.p1DataIndex) ? 'rgba(179,38,30,.12)' : 'rgba(154,163,178,.14)'),
       },
     }];
     const selfR = ranges(pm, ageList, 'self');
@@ -890,10 +890,14 @@
     // 「60 歲前自行繳付」：開始用儲蓄交保費之前，保費本身都係自己交（唔係儲蓄唔夠要補）
     const firstSave = ageList.find((x) => pm[x] === 'save' || pm[x] === 'target');
     const selfBefore = selfR.length === 1 && firstSave != null && ageList.every((x) => pm[x] !== 'self' || x < firstSave);
-    if (selfR.length) datasets.push({ rank: 1, label: selfBefore ? `${firstSave} 歲前自行繳付（${selfR[0]}歲）` : `自行繳付（${selfR.join('、')}歲）`, data: [], borderColor: selfCol, backgroundColor: selfCol, legendOnly: true });
+    // 自行繳付合併做一粒灰點：開始用儲蓄前 +（如有）錢用完之後
+    const selfTxt = selfR.length ? (selfBefore ? `${firstSave} 歲前自行繳付（${selfR[0]}歲）` : `自行繳付（${selfR.join('、')}歲）`) : '';
+    const greyLabel = outR.length
+      ? `自行繳付：${selfR.length ? `${selfR.join('、')}歲（${selfBefore ? `${firstSave} 歲前` : '未用儲蓄'}）、` : ''}${outR.join('、')}歲（錢用完）`
+      : selfTxt;
+    if (greyLabel) datasets.push({ rank: 1, label: greyLabel, data: [], borderColor: selfCol, backgroundColor: selfCol, legendOnly: true });
     if (saveR.length) datasets.push({ rank: 2, label: `由${ck.name}支付（${saveR.join('、')}歲）`, data: [], borderColor: saveCol, backgroundColor: saveCol, legendOnly: true });
     if (targetR.length) datasets.push({ rank: 2, label: `目標用儲蓄交（${targetR.join('、')}歲）`, data: [], borderColor: saveCol, backgroundColor: saveCol, legendOnly: true });
-    if (outR.length) datasets.push({ rank: 3, label: `錢用完，自行繳付（${outR.join('、')}歲）`, data: [], borderColor: outCol, backgroundColor: outCol, legendOnly: true });
     if (inp.inflation > 0) {
       datasets.push({ rank: 6, label: '只計年齡升幅（未計額外加價）', data: r.rows.map((x) => x.table * mode.factor * mode.periods * (1 + inp.levy)), borderColor: COLORS.table, borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5, fill: false, tension: 0.2 });
     }
