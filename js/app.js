@@ -486,8 +486,8 @@
     const f = focus(r);
     $('kBankTag').textContent = pct(inp.bankRate);
     $('kPlanTag').textContent = pct(inp.planRate) + (consOn() && inp.calc === 'fixed' ? ' 保守' : '');
-    $('kBankTitle').textContent = inp.calc === 'fixed' ? '銀行足夠支付至幾歲' : '銀行要如何儲';
-    $('kPlanTitle').textContent = inp.calc === 'fixed' ? '儲蓄計劃足夠支付至幾歲' : '儲蓄計劃要如何儲';
+    $('kBankTitle').textContent = inp.calc === 'fixed' ? '銀行支付至幾歲' : '銀行要如何儲';
+    $('kPlanTitle').textContent = inp.calc === 'fixed' ? '儲蓄計劃支付至幾歲' : '儲蓄計劃要如何儲';
     if (inp.calc === 'fixed') return renderKpisFixed(inp, r, f);
 
     // 2 + 3 銀行 / 儲蓄計劃
@@ -571,11 +571,11 @@
       if (!res.feasible) { $(id).innerHTML = '<small>不適用</small>'; $(id + 'Sub').innerHTML = '立即要用儲蓄交保費，<br>沒有時間預先儲錢'; return; }
       $(id).innerHTML = res.runOutAge == null || res.lastPaidAge >= res.withdrawFrom
         ? `交到 ${reachShort(res, maxAge)}<small> 歲</small>` : '<small>連一年保費也不足以支付</small>';
-      const t = [`每月 ${money(res.monthly)} × ${res.years} 年，${res.withdrawFrom} 歲起交保費`];
-      if (res.reachesTarget) t.push(`✓ 足夠支付至 ${inp.endAge} 歲，仍剩 <b>${money(res.leftoverAtTarget)}</b>`);
+      const t = [nw(`每月 ${money(res.monthly)} × ${res.years} 年，`) + nw(`${res.withdrawFrom} 歲起交保費`)];
+      if (res.reachesTarget) t.push(nw(`✓ 足夠支付至 ${inp.endAge} 歲，`) + nw(`仍剩 <b>${money(res.leftoverAtTarget)}</b>`));
       else {
-        t.push(`${res.runOutAge}–${inp.endAge} 歲要自行繳付 <b>${money(res.shortfall)}</b>`);
-        if (need.feasible) t.push(`如要支付至 ${inp.endAge} 歲，每月要儲 ${money(need.monthly)}`);
+        t.push(nw(`${res.runOutAge}–${inp.endAge} 歲要自行繳付`) + ' ' + nw(`<b>${money(res.shortfall)}</b>`));
+        if (need.feasible) t.push(nw(`如要支付至 ${inp.endAge} 歲，`) + nw(`每月要儲 ${money(need.monthly)}`));
       }
       $(id + 'Sub').innerHTML = t.join('<br>');
     };
@@ -864,7 +864,7 @@
     const T = tot.reduce((a, b) => a + b, 0);
     return `<div class="mix">
       <div class="mix__bar">${tot.map((v, i) => `<span style="width:${(v / T) * 100}%;background:${MIX_COLORS[i]}"></span>`).join('')}</div>
-      <div class="mix__items">${plans.map((pl, i) => `<div class="mix__item"><i style="background:${MIX_COLORS[i]}"></i><span>${esc(planName(pl))}</span><b>${money(tot[i])}</b><small>${pct(tot[i] / T, 0)} · 今年 ${money(r.now.parts[i])}</small></div>`).join('')}</div>
+      <div class="mix__items">${plans.map((pl, i) => `<div class="mix__item"><i style="background:${MIX_COLORS[i]}"></i><span>${esc(planName(pl))}</span><b>${money(tot[i])}</b><small>佔總保費 ${pct(tot[i] / T, 0)} · 今年 ${money(r.now.parts[i])}</small></div>`).join('')}</div>
     </div>`;
   }
 
@@ -966,7 +966,7 @@
     const splitHtml = split ? (() => {
       const T = r.totalPayable;
       const seg = (cls, v) => (v > 0.5 ? `<span class="split__seg split__seg--${cls}" style="width:${(v / T) * 100}%"></span>` : '');
-      const item = (cls, label, x) => (x.amount > 0.5 ? `<div class="split__item"><i class="split__dot split__dot--${cls}"></i><span>${label}</span><b>${money(x.amount)}</b><small>${x.years} 年 · ${pct(x.amount / T, 0)}</small></div>` : '');
+      const item = (cls, label, x) => (x.amount > 0.5 ? `<div class="split__item"><i class="split__dot split__dot--${cls}"></i><span>${label}</span><b>${money(x.amount)}</b><small>${x.years} 年 · 佔總保費 ${pct(x.amount / T, 0)}</small></div>` : '');
       return `<div class="split">
         <div class="split__bar">${seg('before', split.before.amount)}${seg('save', split.save.amount)}${seg('out', split.out.amount)}</div>
         <div class="split__items">

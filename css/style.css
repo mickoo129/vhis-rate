@@ -791,3 +791,7 @@ h1, h2, h3, .kpi__q, .gap__lbl, .opt__name, .mini-title, .tag, .delay-lead, .gap
   .kpi.kpi--plan { border-top-color: var(--mk-cat-5); }
   .kpi.kpi--alert { border-top-color: var(--premium); }
 }
+/* 頂部格標題：百分比標籤唔好跌落下一行，標題自己換行 */
+.kpi__q { flex-wrap: nowrap; }
+.kpi__q > span:not(.num):not(.kpi__tag) { flex: 1 1 auto; min-width: 0; }
+.kpi__q > span { text-wrap: balance; }
