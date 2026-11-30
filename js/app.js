@@ -270,7 +270,7 @@
       Object.assign(story, { bank: true, plan: true, delay: true });
       render();
       $('printMeta').textContent = `列印日期：${dateZh(new Date().toISOString().slice(0, 10))}　·　只供規劃參考，並非保險公司文件`;
-      Object.values(charts).forEach((c) => c.resize(printW, Math.round(printW * (c.canvas.id === "premiumChart" ? 0.34 : 0.32))));
+      Object.values(charts).forEach((c) => c.resize(printW, Math.round(printW * (c.canvas.id === "premiumChart" ? (premiumLabels.some((x) => x.row === 'bottom') ? 0.38 : 0.34) : 0.32))));
     });
     window.addEventListener('afterprint', () => {
       printing = false;
@@ -682,13 +682,17 @@
       ctx.lineJoin = 'round';
       const drawn = [];
       for (const L of premiumLabels) {
-        if (narrow && L.row > 0) continue; // 手機太窄，上面拆分條已經有
+        if (narrow && L.row !== 0) continue; // 手機太窄，上面拆分條已經有（包括「錢用完」）
         const x0 = scales.x.getPixelForValue(L.from);
         const x1 = scales.x.getPixelForValue(L.to);
-        const top = chartArea.top + 6 + L.row * rowH;
+        // 「錢用完」放喺灰色區底部，唔同上面「儲蓄計劃支付」爭位（之前撞埋就唔顯示）
+        const top = L.row === 'bottom' ? chartArea.bottom - (narrow ? 44 : 48) : chartArea.top + 6 + L.row * rowH;
         ctx.font = `900 ${narrow ? 15 : 18}px ${fam}`;
         const tw = Math.max(ctx.measureText(L.value).width, (ctx.font = `500 ${narrow ? 11 : 12}px ${fam}`, ctx.measureText(L.title).width));
-        const cx = Math.max(chartArea.left + tw / 2 + 2, Math.min((x0 + x1) / 2, chartArea.right - tw / 2 - 2));
+        // 有「錢用完」標示時，「儲蓄計劃支付」靠左（由開始年齡起），避免矮身嘅圖（例如列印）兩個上下撞埋
+        const hasBottom = premiumLabels.some((x) => x.row === 'bottom');
+        const want = L.row === 1 && hasBottom ? x0 + tw / 2 + 4 : L.row === 'bottom' ? Math.max((x0 + x1) / 2, chartArea.right - tw / 2 - 2) : (x0 + x1) / 2;
+        const cx = Math.max(chartArea.left + tw / 2 + 2, Math.min(want, chartArea.right - tw / 2 - 2));
         // 同一行撞埋就唔畫
         if (drawn.some((d) => d.row === L.row && Math.abs(d.cx - cx) < (d.tw + tw) / 2 + 8)) continue;
         drawn.push({ row: L.row, cx, tw });
@@ -923,7 +927,10 @@
         const d = delayS[k];
         datasets.push({
           type: 'bar', order: 2, deposit: true, monthly: d.monthly, rank: 7,
-          label: `遲 ${delayS.delay} 年才開始儲（${k === 'bank' ? '銀行' : '儲蓄計劃'}）供款：每月 ${money(d.monthly)} × ${d.years} 年`,
+          // 手機圖例太闊會截字，用短啲嘅寫法
+          label: innerWidth < 560
+            ? `遲 ${delayS.delay} 年（${k === 'bank' ? '銀行' : '儲蓄計劃'}）：每月 ${money(d.monthly)} × ${d.years} 年`
+            : `遲 ${delayS.delay} 年才開始儲（${k === 'bank' ? '銀行' : '儲蓄計劃'}）供款：每月 ${money(d.monthly)} × ${d.years} 年`,
           data: ageList.map((a) => (a >= d.depositFrom && a <= d.depositTo ? d.annual : null)),
           backgroundColor: stripes('delay-' + k), borderColor: COLORS.premium, borderWidth: 1, borderRadius: 2, maxBarThickness: 14, categoryPercentage: 0.8, barPercentage: 0.9,
         });
@@ -948,7 +955,7 @@
     const split = ck ? fixedSplit(inp, r, ck) : null;
     if (split) {
       if (split.save.years > 0) premiumLabels.push({ from: `${split.save.from}歲`, to: `${split.save.to}歲`, title: `${ck.name}支付 ${split.save.from}–${split.save.to} 歲（${split.save.years} 年）`, value: money(split.save.amount), color: COLORS.premium, row: 1 });
-      if (split.out.years > 0) premiumLabels.push({ from: `${split.out.from}歲`, to: `${split.out.to}歲`, title: `錢用完，自行繳付 ${split.out.from}–${split.out.to} 歲（${split.out.years} 年）`, value: money(split.out.amount), color: outCol, row: 1 });
+      if (split.out.years > 0) premiumLabels.push({ from: `${split.out.from}歲`, to: `${split.out.to}歲`, title: `錢用完要自付 ${split.out.from}–${split.out.to} 歲（${split.out.years} 年）`, value: money(split.out.amount), color: outCol, row: 'bottom' });
     }
     opts.layout = { padding: { top: 4 } };
     opts.scales.y.grace = split ? '55%' : '22%';
