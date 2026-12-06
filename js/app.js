@@ -1462,6 +1462,12 @@
     new IntersectionObserver((es) => {
       jump.classList.toggle('is-hidden', es.some((e) => e.isIntersecting));
     }, { rootMargin: '0px 0px -15% 0px' }).observe($('results')); // 結果一出現喺畫面就收埋「看結果」，唔好遮住頂部格
+    // 填緊左邊資料時都收埋，唔好遮住輸入欄（2026-12 Impeccable 評審）
+    const panel = document.querySelector('.panel');
+    if (panel) {
+      panel.addEventListener('focusin', () => jump.classList.add('is-typing'));
+      panel.addEventListener('focusout', () => jump.classList.remove('is-typing'));
+    }
   }
 
   function init() {
