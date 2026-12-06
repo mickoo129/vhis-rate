@@ -131,6 +131,27 @@
     state.e = fillAges($('endAge'), state.s, max, state.e);
   }
 
+  function rove() {
+    document.querySelectorAll('[role=radiogroup]').forEach((g) => {
+      const bs = [...g.querySelectorAll('[role=radio]')];
+      const on = bs.find((b) => b.getAttribute('aria-checked') === 'true' && !b.disabled) || bs.find((b) => !b.disabled);
+      bs.forEach((b) => (b.tabIndex = b === on ? 0 : -1));
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    const b = e.target.closest && e.target.closest('[role=radiogroup] [role=radio]');
+    if (!b || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    const bs = [...b.closest('[role=radiogroup]').querySelectorAll('[role=radio]:not([disabled])')];
+    const i = bs.indexOf(b) + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1);
+    const nb = bs[(i + bs.length) % bs.length];
+    e.preventDefault();
+    const g = nb.closest('[role=radiogroup]');
+    nb.click();
+    // 撳完可能重畫咗掣（例如保守情景），揀返同一個值嘅掣嚟 focus
+    const again = (g.isConnected ? g : document).querySelector(`[role=radio][data-value="${nb.dataset.value}"]`) || nb;
+    again.focus();
+  });
+
   function setSeg(id, value) {
     $(id).querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.value === value)));
   }
@@ -413,6 +434,25 @@
     renderDelay(inp, r);
     renderDetail(inp, r);
     renderAssumptions(inp, r);
+    rove();
+    announce(inp, r);
+  }
+
+  // 讀屏：只讀一句重點（唔好每次改設定就由頭讀晒成版結果）；停手 0.8 秒先讀
+  let announceTimer = null;
+  function announce(inp, r) {
+    const reach = (x) => (x.feasible ? `支付至 ${reachText(x, maxAgeAll())}` : '不適用');
+    let t = `${inp.startAge} 至 ${inp.endAge} 歲總保費 ${money(r.totalPayable)}。`;
+    if (inp.calc === 'fixed') {
+      t += `每月儲 ${money(inp.monthlySaving)}：銀行${reach(r.fixed[0].bank)}，儲蓄計劃${reach(r.fixed[0].plan)}。`;
+    } else {
+      if (r.bank.feasible) t += `銀行每月要儲 ${money(r.bank.monthly)}。`;
+      if (r.plan.feasible) t += `儲蓄計劃每月要儲 ${money(r.plan.monthly)}。`;
+    }
+    $('premiumChart').setAttribute('aria-label', `逐年保費圖：${t}每年數字見下面「逐年保費明細」表。`);
+    $('balanceChart').setAttribute('aria-label', '儲蓄戶口餘額圖：銀行與儲蓄計劃的戶口餘額隨年齡變化，每年數字見「逐年保費明細」表。');
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(() => { if ($('srStatus').textContent !== t) $('srStatus').textContent = t; }, 800);
   }
 
   // 遲儲嘅代價喺保守情景下：每月要由幾多加到幾多
@@ -553,7 +593,7 @@
     const hide = (id, step, hint) => {
       const tile = $(id).closest('.kpi');
       tile.classList.toggle('kpi--locked', !story[step]);
-      tile.setAttribute('aria-pressed', String(!!story[step]));
+      tile.setAttribute('aria-expanded', String(!!story[step])); // 連結唔支援 aria-pressed
       if (!story[step]) {
         $(id).innerHTML = `<span class="kpi__reveal">按這裡看 ${{ bank: '①', plan: '②', delay: '③' }[step]}</span>`;
         $(id + 'Sub').innerHTML = hint;
