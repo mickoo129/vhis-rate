@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <meta name="description" content="宏利自願醫保：現時保費、將來保費、要儲多少、遲儲的代價">
+  <meta name="description" content="宏利自願醫保：現時保費、將來保費、要儲多少、遲儲會相差多少">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -33,6 +33,7 @@
     <!-- 輸入 -->
     <aside class="panel no-print" aria-label="輸入資料">
       <a class="jump" href="#results">看結果 ↓</a>
+      <p class="panel-intro">選擇年齡和計劃，看保費每年怎樣升，以及每月要儲多少，將來才夠交保費。</p>
       <section class="group">
         <div class="group__head"><h2 class="group__title">受保人</h2><button type="button" class="btn-new" id="newClientBtn">新客人</button></div>
         <div class="field">
@@ -182,7 +183,7 @@
             <div class="kpi__s" id="kPlanSub"></div>
           </a>
           <a class="kpi kpi--alert" href="#secDelay" data-step="delay">
-            <div class="kpi__q"><span class="num" aria-hidden="true">4</span><i class=mk-ic-hourglass aria-hidden=true></i>遲儲的代價<span class="kpi__tag" id="kDelayTag"></span></div>
+            <div class="kpi__q"><span class="num" aria-hidden="true">4</span><i class=mk-ic-hourglass aria-hidden=true></i>遲儲會相差多少<span class="kpi__tag" id="kDelayTag"></span></div>
             <div class="kpi__v" id="kDelay">—</div>
             <div class="kpi__s" id="kDelaySub"></div>
           </a>
@@ -235,7 +236,7 @@
         <section class="card" id="secDelay">
           <header class="card__head card__head--wrap">
             <div>
-              <h2><span class="num num--alert">4</span><i class=mk-ic-hourglass aria-hidden=true></i>遲儲的代價</h2>
+              <h2><span class="num num--alert">4</span><i class=mk-ic-hourglass aria-hidden=true></i>遲儲會相差多少</h2>
               <p class="card__sub" id="delaySub"></p>
             </div>
             <div class="seg seg--tabs no-print" role="radiogroup" id="delayTabs" aria-label="遲儲比較方案">

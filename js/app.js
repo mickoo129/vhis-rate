@@ -24,7 +24,7 @@
   const dateZh = (iso) => {
     if (!iso) return '未知';
     const [y, m, d] = iso.split('-').map(Number);
-    return `${y}年${m}月${d}日`;
+    return `${y} 年 ${m} 月 ${d} 日`;
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -107,7 +107,7 @@
   function fillAges(sel, from, to, value) {
     const max = maxAgeAll();
     let html = '';
-    for (let a = from; a <= to; a++) html += `<option value="${a}">${a}歲${a === max && max >= 121 ? '或以上' : ''}</option>`;
+    for (let a = from; a <= to; a++) html += `<option value="${a}">${a} 歲${a === max && max >= 121 ? '或以上' : ''}</option>`;
     sel.innerHTML = html;
     sel.value = String(Math.min(Math.max(value, from), to));
     return Number(sel.value);
@@ -179,7 +179,7 @@
     const ids = [...new Set(allPlans().map((pl) => pl.productId))];
     const hint = [`保費表生效日期：${ids.map((id) => `${ids.length > 1 ? DATA.products[id].short.split('（')[0] + ' ' : ''}${dateZh(DATA.products[id].effective)}`).join('、')}`];
     if (p.maxIssueAge != null) hint.push(`投保年齡 0–${p.maxIssueAge} 歲，${p.maxIssueAge + 1} 歲或以上只適用於續保`);
-    hint.push(ids.length > 1 ? '多份計劃的保費會逐年合併計算' : p.maxAgeNote);
+    hint.push(ids.length > 1 ? '多份計劃的保費會逐年合併計算' : String(p.maxAgeNote || '').replace(/(\d)(歲)/g, '$1 $2').replace(/([\u4e00-\u9fff])(\d)/g, '$1 $2'));
     if (ids.some((id) => DATA.products[id].supplementary)) hint.push('晉逸是附加保障，需附加於其他醫保計劃；這裡只計附加保障本身的保費');
     $('productHint').textContent = hint.join('。') + '。';
     $('bankRateOut').textContent = pct(state.br / 100);
@@ -196,7 +196,7 @@
       ? `已開啟保守情景：儲蓄計劃按 ${pct(consRate() / 100)} 計（假設回報 ${pct(state.pr / 100)} 減 ${state.cd}%），看一下足夠支付至幾歲。`
       : `已開啟保守情景：每月供款仍按 ${pct(state.pr / 100)} 計，另外看一下回報減 ${state.cd}%（${pct(consRate() / 100)}）時足夠支付至幾歲。`;
     // 進階設定收埋時都見到而家用緊嘅數
-    $('advSummary').textContent = `銀行 ${pct(state.br / 100)} · 儲蓄計劃 ${pct(state.pr / 100)}${consOn() ? `（保守 ${pct(consRate() / 100)}）` : ''}、供 ${state.py} 年 · 加價 ${pct(state.inf / 100)} · ${C.PAYMENT_MODES[state.m].label}`;
+    $('advSummary').textContent = `銀行 ${pct(state.br / 100)} · 儲蓄計劃 ${pct(state.pr / 100)}${consOn() ? `（保守 ${pct(consRate() / 100)}）` : ''}、供 ${state.py} 年 · 保費表每年額外加價 ${pct(state.inf / 100)} · ${C.PAYMENT_MODES[state.m].label}`;
     $('planYearsOut').textContent = `${state.py} 年`;
     $('inflationOut').textContent = pct(state.inf / 100);
   }
@@ -446,8 +446,8 @@
     if (inp.calc === 'fixed') {
       t += `每月儲 ${money(inp.monthlySaving)}：銀行${reach(r.fixed[0].bank)}，儲蓄計劃${reach(r.fixed[0].plan)}。`;
     } else {
-      if (r.bank.feasible) t += `銀行每月要儲 ${money(r.bank.monthly)}。`;
-      if (r.plan.feasible) t += `儲蓄計劃每月要儲 ${money(r.plan.monthly)}。`;
+      if (r.bank.feasible) t += `銀行：${r.bank.depositFrom} 至 ${r.bank.depositTo} 歲每月要儲 ${money(r.bank.monthly)}。`;
+      if (r.plan.feasible) t += `儲蓄計劃：${r.plan.depositFrom} 至 ${r.plan.depositTo} 歲每月要儲 ${money(r.plan.monthly)}。`;
     }
     $('premiumChart').setAttribute('aria-label', `逐年保費圖：${t}每年數字見下面「逐年保費明細」表。`);
     $('balanceChart').setAttribute('aria-label', '儲蓄戶口餘額圖：銀行與儲蓄計劃的戶口餘額隨年齡變化，每年數字見「逐年保費明細」表。');
@@ -595,7 +595,7 @@
       tile.classList.toggle('kpi--locked', !story[step]);
       tile.setAttribute('aria-expanded', String(!!story[step])); // 連結唔支援 aria-pressed
       if (!story[step]) {
-        $(id).innerHTML = `<span class="kpi__reveal">按這裡看 ${{ bank: '①', plan: '②', delay: '③' }[step]}</span>`;
+        $(id).innerHTML = `<span class="kpi__reveal">${{ bank: '看銀行儲法 ①', plan: '看儲蓄計劃儲法 ②', delay: '看遲儲相差多少 ③' }[step]}</span>`;
         $(id + 'Sub').innerHTML = hint;
       }
     };
@@ -910,7 +910,7 @@
   }
 
   function renderFuture(inp, r) {
-    const labels = r.rows.map((x) => `${x.age}歲`);
+    const labels = r.rows.map((x) => `${x.age} 歲`);
     const f = focus(r);
     const ck = chartFocus(r);
     const pm = payerMap(r, inp, ck);
@@ -1125,7 +1125,7 @@
       ${extras.filter(Boolean).join('')}</div>`;
   const yrsDiff = (d) => (d > 0 ? `少供 ${d} 年` : d < 0 ? `多供 ${-d} 年` : '');
   // 撳最底嗰句：打開「遲儲的代價」再捲過去
-  const delayLink = (txt) => `<button type="button" class="gap__delay" data-goto-delay>${txt}<span class="no-print"> 看遲儲的代價 →</span></button>`;
+  const delayLink = (txt) => `<button type="button" class="gap__delay" data-goto-delay>${txt}<span class="no-print"> 看遲儲相差多少 →</span></button>`;
 
   function gapHtml(inp, r) {
     const b = r.bank, p = r.plan;
@@ -1215,7 +1215,7 @@
     chart('balanceChart', {
       type: 'line',
       data: {
-        labels: ages.map((a) => `${a}歲`),
+        labels: ages.map((a) => `${a} 歲`),
         datasets: [
           ...(r.bank ? [{ label: '銀行儲蓄餘額', data: series(r.bank), borderColor: COLORS.bank, backgroundColor: 'rgba(42,120,214,.08)', fill: true, pointRadius: 0, borderWidth: 2, tension: 0.2 }] : []),
           ...(r.plan ? [{ label: cons ? `儲蓄計劃餘額（保守情景 ${pct(consRate() / 100)}）` : '儲蓄計劃餘額', data: series(r.plan), borderColor: COLORS.plan, backgroundColor: 'rgba(201,154,46,.10)', fill: true, pointRadius: 0, borderWidth: 2, tension: 0.2 }] : []),
