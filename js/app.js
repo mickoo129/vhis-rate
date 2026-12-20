@@ -291,7 +291,7 @@
       Object.assign(story, { bank: true, plan: true, delay: true });
       render();
       $('printMeta').textContent = `列印日期：${dateZh(new Date().toISOString().slice(0, 10))}　·　只供規劃參考，並非保險公司文件`;
-      Object.values(charts).forEach((c) => c.resize(printW, Math.round(printW * (c.canvas.id === "premiumChart" ? (premiumLabels.some((x) => x.row === 'bottom') ? 0.38 : 0.34) : 0.32))));
+      Object.values(charts).forEach((c) => c.resize(printW, Math.round(printW * (c.canvas.id === "premiumChart" ? (premiumLabels.some((x) => x.row === 'bottom') ? 0.4 : 0.34) : 0.32))));
     });
     window.addEventListener('afterprint', () => {
       printing = false;
@@ -645,9 +645,10 @@
   }
 
   // 定數模式：目標期總保費拆做「供款期內自行繳付 / 儲蓄支付 / 錢用完自行繳付」
+  // 要儲多少模式開咗保守情景：儲蓄計劃用「同樣供款、回報減 1.5%」嘅結果（後面可能錢用完）
   function fixedSplit(inp, r, f) {
-    if (inp.calc !== 'fixed' || !f.fx || !f.fx.feasible) return null;
-    const fx = f.fx;
+    const fx = inp.calc === 'fixed' ? f.fx : (f.kind === 'plan' && r.cons ? r.cons.fx : null);
+    if (!fx || !fx.feasible) return null;
     const sumR = (a, b) => r.rows.filter((x) => x.age >= a && x.age <= b).reduce((t, x) => t + x.payable, 0);
     const bFrom = inp.startAge, bTo = Math.min(fx.withdrawFrom - 1, inp.endAge);
     const sFrom = Math.max(fx.withdrawFrom, inp.startAge);
@@ -724,8 +725,10 @@
       const drawn = [];
       for (const L of premiumLabels) {
         if (narrow && L.row !== 0) continue; // 手機太窄，上面拆分條已經有（包括「錢用完」）
-        const x0 = scales.x.getPixelForValue(L.from);
-        const x1 = scales.x.getPixelForValue(L.to);
+        // 標示用「60歲」，橫軸用「60 歲」（有空格），比對時唔理空格
+        const ix = (s) => ch.data.labels.findIndex((l) => String(l).replace(/\s/g, '') === String(s).replace(/\s/g, ''));
+        const x0 = scales.x.getPixelForValue(ix(L.from));
+        const x1 = scales.x.getPixelForValue(ix(L.to));
         // 「錢用完」放喺灰色區底部，唔同上面「儲蓄計劃支付」爭位（之前撞埋就唔顯示）
         const top = L.row === 'bottom' ? chartArea.bottom - (narrow ? 44 : 48) : chartArea.top + 6 + L.row * rowH;
         ctx.font = `900 ${narrow ? 15 : 18}px ${fam}`;
@@ -994,8 +997,9 @@
     };
     premiumLabels = [{ from: `${inp.startAge}歲`, to: `${inp.endAge}歲`, title: `${inp.startAge}–${inp.endAge} 歲總保費（${r.coverYears} 年）`, value: money(r.totalPayable), color: COLORS.premium, row: 0 }];
     const split = ck ? fixedSplit(inp, r, ck) : null;
+    const consTag = inp.calc !== 'fixed' && split ? `（保守 ${pct(r.cons.rate)}）` : '';
     if (split) {
-      if (split.save.years > 0) premiumLabels.push({ from: `${split.save.from}歲`, to: `${split.save.to}歲`, title: `${ck.name}支付 ${split.save.from}–${split.save.to} 歲（${split.save.years} 年）`, value: money(split.save.amount), color: COLORS.premium, row: 1 });
+      if (split.save.years > 0) premiumLabels.push({ from: `${split.save.from}歲`, to: `${split.save.to}歲`, title: `${ck.name}${consTag}支付 ${split.save.from}–${split.save.to} 歲（${split.save.years} 年）`, value: money(split.save.amount), color: COLORS.premium, row: 1 });
       if (split.out.years > 0) premiumLabels.push({ from: `${split.out.from}歲`, to: `${split.out.to}歲`, title: `錢用完要自付 ${split.out.from}–${split.out.to} 歲（${split.out.years} 年）`, value: money(split.out.amount), color: outCol, row: 'bottom' });
     }
     opts.layout = { padding: { top: 4 } };
@@ -1008,12 +1012,12 @@
       const T = r.totalPayable;
       const seg = (cls, v) => (v > 0.5 ? `<span class="split__seg split__seg--${cls}" style="width:${(v / T) * 100}%"></span>` : '');
       const item = (cls, label, x) => (x.amount > 0.5 ? `<div class="split__item"><i class="split__dot split__dot--${cls}"></i><span>${label}</span><b>${money(x.amount)}</b><small>${x.years} 年 · 佔總保費 ${pct(x.amount / T, 0)}</small></div>` : '');
-      return `<div class="split">
+      return `<div class="split${consTag ? ' split--cons' : ''}">
         <div class="split__bar">${seg('before', split.before.amount)}${seg('save', split.save.amount)}${seg('out', split.out.amount)}</div>
         <div class="split__items">
           ${item('before', `${split.before.from}–${split.before.to} 歲供款期內自行繳付`, split.before)}
-          ${item('save', `${split.save.from}–${split.save.to} 歲由${ck.name}支付`, split.save)}
-          ${item('out', `${split.out.from}–${split.out.to} 歲錢用完，自行繳付`, split.out)}
+          ${item('save', `${split.save.from}–${split.save.to} 歲由${ck.name}${consTag}支付`, split.save)}
+          ${item('out', `${split.out.from}–${split.out.to} 歲${consTag ? '保守情景下' : ''}錢用完，自行繳付`, split.out)}
         </div></div>`;
     })() : '';
     $('totalHero').innerHTML = `<div class="total-hero__main"><span>${inp.startAge}–${inp.endAge} 歲要交的保費，總共</span><b>${money(r.totalPayable)}</b>${inflTag(inp)}
@@ -1034,6 +1038,8 @@
       if (res.withdrawFrom > inp.startAge) parts.push(`${inp.startAge}–${Math.min(res.withdrawFrom - 1, inp.endAge)} 歲仍在${ck.name}供款期，未可以提取，保費都是自行繳付`);
       if (saveR.length) parts.push(`${saveR.join('、')} 歲由${ck.name}支付`);
       if (inp.calc === 'fixed' && res.runOutAge != null && res.runOutAge <= inp.endAge) parts.push(`${res.runOutAge} 歲起錢用完，要自行繳付`);
+      const cf = inp.calc !== 'fixed' && ck.kind === 'plan' && r.cons ? r.cons.fx : null;
+      if (cf && cf.runOutAge != null && cf.runOutAge <= inp.endAge) parts.push(`保守情景（回報 ${pct(r.cons.rate)}）下，${cf.runOutAge} 歲起錢用完，要自行繳付`);
     }
     $('futureSub').textContent = '';
     $('futureWho').textContent = parts.length ? parts.join('；') + '。' : '';

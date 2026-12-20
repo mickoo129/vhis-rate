@@ -967,3 +967,10 @@ h1, h2, h3, .kpi__q, .gap__lbl, .opt__name, .mini-title, .tag, .delay-lead, .gap
   .story__btn { min-height: 40px; }
 }
 .panel-intro { margin: 14px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-2, var(--mk-muted)); }
+/* 列印：分拆條收細少少（保守情景都會出），保持 3 頁 */
+@media print {
+  .split { margin-top: 6px; gap: 4px; }
+  .split__item { padding: 4px 10px; }
+  .split__item small { font-size: 9.5px; }
+}
+@media print { .split--cons { display: none; } } /* 要儲多少＋保守情景：列印時金額已喺圖上標示，慳位保持 3 頁 */
